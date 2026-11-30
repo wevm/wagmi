@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@base-org/account": "catalog:",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "react": "catalog:",
     "react-dom": "catalog:",
     "viem": "2.*",
