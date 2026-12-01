@@ -142,6 +142,7 @@ overrides:
   browserslist@<4.28.7: 4.28.7
   baseline-browser-mapping@>=2.0.0 <2.11.0: 2.11.0
   cookie@<0.7.0: 0.7.0
+  cross-spawn@>=7.0.0 <7.1.2: 7.1.2
   defu@<=6.1.4: '>=6.1.5'
   devalue@<5.9.3: 5.9.4
   diff@<8.0.3: 8.0.3
@@ -150,7 +151,7 @@ overrides:
   fflate@>=0.8.0 <0.8.3: 0.8.3
   follow-redirects@<1.16.2: 1.16.2
   form-data@>=4.0.0 <4.0.6: 4.0.6
-  glob@>=9.0.0 <14.0.2: 14.0.2
+  glob@>=9.0.0 <14.0.6: 14.0.6
   h3-v2: npm:h3@2.0.1-rc.18
   h3@<1.15.9: 1.15.9
   happy-dom@<20.8.9: '>=20.8.9'
