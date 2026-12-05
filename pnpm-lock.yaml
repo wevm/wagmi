@@ -284,7 +284,7 @@ overrides:
   minimatch@<3.1.4: 3.1.4
   minimatch@5.1.8>brace-expansion: 5.0.12
   minimatch@>=5.0.0 <5.1.8: 5.1.8
-  minimatch@>=9.0.0 <11.0.8: 11.0.9
+  minimatch@>=9.0.0 <11.0.10: 11.0.10
   nanoid@<3.3.18: 3.3.18
   nitropack@<2.13.4: 2.13.4
   node-forge@<1.4.4: 1.4.4
@@ -8212,8 +8212,8 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  minimatch@11.0.9:
-    resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
+  minimatch@11.0.10:
+    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
     engines: {node: 20 || >=22}
 
   minimist@1.2.8:
@@ -17989,7 +17989,7 @@ snapshots:
     dependencies:
       '@one-ini/wasm': 0.1.1
       commander: 10.0.1
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       semver: 7.8.5
 
   ee-first@1.1.1: {}
@@ -18461,7 +18461,7 @@ snapshots:
 
   glob@14.0.6:
     dependencies:
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       minipass: 7.1.3
       path-scurry: 3.0.0
 
@@ -19567,7 +19567,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  minimatch@11.0.9:
+  minimatch@11.0.10:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.12
@@ -20721,7 +20721,7 @@ snapshots:
 
   readdir-glob@3.0.0:
     dependencies:
-      minimatch: 11.0.9
+      minimatch: 11.0.10
 
   readdirp@3.6.0:
     dependencies:
@@ -22488,7 +22488,7 @@ snapshots:
       markdown-title: 1.0.2
       mdast-util-from-markdown: 2.0.3(supports-color@10.2.2)
       millify: 6.1.0
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       path-to-regexp: 6.3.0
       picocolors: 1.1.1
       pretty-bytes: 7.1.0
