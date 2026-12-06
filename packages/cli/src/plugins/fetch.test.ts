@@ -1,7 +1,10 @@
+import { once } from 'node:events'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { bypass } from 'msw'
 import { setupServer } from 'msw/node'
-import { afterAll, afterEach, beforeAll, expect, test } from 'vitest'
+import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest'
 
 import {
   address,
@@ -70,8 +73,41 @@ test('aborts request', async () => {
   )
 })
 
+test('aborts while reading response body', async ({ onTestFinished }) => {
+  const httpServer = createServer((_, response) => {
+    response.writeHead(200, { 'Content-Type': 'application/json' })
+    response.flushHeaders()
+    const timeout = setTimeout(() => response.end('[]'), 2_000)
+    response.once('close', () => clearTimeout(timeout))
+  })
+  onTestFinished(() => {
+    httpServer.close()
+    httpServer.closeAllConnections()
+  })
+  httpServer.listen(0, '127.0.0.1')
+  await once(httpServer, 'listening')
+
+  const { port } = httpServer.address() as AddressInfo
+  const cacheKey = `slow-response-body-${port}`
+  onTestFinished(() => rm(`${getCacheDir()}/${cacheKey}.json`, { force: true }))
+  const parse = vi.fn<NonNullable<Fetch['parse']>>(({ response }) =>
+    response.json(),
+  )
+
+  await expect(
+    fetch({
+      contracts: [{ name: 'SlowResponseBody' }],
+      getCacheKey: () => cacheKey,
+      request: () => ({ url: bypass(`http://127.0.0.1:${port}`) }),
+      parse,
+      timeoutDuration: 1_000,
+    }).contracts?.(),
+  ).rejects.toMatchObject({ name: 'AbortError' })
+  expect(parse).toHaveBeenCalledOnce()
+})
+
 test('reads from cache', async () => {
-  const cacheDir = `${homedir}/.wagmi-cli/plugins/fetch/cache`
+  const cacheDir = getCacheDir()
   await mkdir(cacheDir, { recursive: true })
 
   const contract = {
