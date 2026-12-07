@@ -18,6 +18,7 @@ test('default', async () => {
     {
       "blockHash": "0xb932f77cf770d1d1c8f861153eec1e990f5d56b6ffdb4ac06aef3cca51ef37d4",
       "blockNumber": 16280769n,
+      "chainId": 1,
       "contractAddress": null,
       "cumulativeGasUsed": 21000n,
       "effectiveGasPrice": 33427926161n,
@@ -32,4 +33,15 @@ test('default', async () => {
       "type": "legacy",
     }
   `)
+})
+
+test('chainId: explicit chain', async () => {
+  const transaction = await getTransaction(config, {
+    chainId: 1,
+    blockNumber: 16280769n,
+    index: 0,
+  })
+  await expect(
+    getTransactionReceipt(config, { chainId: 1, hash: transaction.hash }),
+  ).resolves.toMatchObject({ chainId: 1 })
 })
