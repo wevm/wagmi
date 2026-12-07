@@ -51,7 +51,9 @@ export async function getTransactionReceipt<
     viem_getTransactionReceipt,
     'getTransactionReceipt',
   )
-  return action(rest) as unknown as Promise<
-    GetTransactionReceiptReturnType<config, chainId>
-  >
+  const receipt = await action(rest)
+  return {
+    ...(receipt as unknown as GetTransactionReceiptReturnType<config, chainId>),
+    chainId: client.chain.id,
+  }
 }
