@@ -60,7 +60,7 @@ export function watchBlockNumber<
   }
 
   // set up listener for block number changes
-  const unlisten = listener(parameters.chainId)
+  listener(parameters.chainId)
 
   // set up subscriber for connected chain changes
   let unsubscribe: (() => void) | undefined
@@ -71,7 +71,9 @@ export function watchBlockNumber<
     )
 
   return () => {
-    unlisten?.()
     unsubscribe?.()
+    unsubscribe = undefined
+    unwatch?.()
+    unwatch = undefined
   }
 }
