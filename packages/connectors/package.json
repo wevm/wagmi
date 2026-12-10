@@ -42,7 +42,6 @@
     "@safe-global/safe-apps-sdk": "^9.1.0",
     "@wagmi/core": "workspace:*",
     "@walletconnect/ethereum-provider": "^2.21.1",
-    "accounts": "~0.18",
     "typescript": ">=5.9.3",
     "viem": "2.x"
   },
@@ -65,9 +64,6 @@
     "@walletconnect/ethereum-provider": {
       "optional": true
     },
-    "accounts": {
-      "optional": true
-    },
     "typescript": {
       "optional": true
     }
@@ -80,7 +76,6 @@
     "@safe-global/safe-apps-sdk": "catalog:",
     "@wagmi/core": "workspace:*",
     "@walletconnect/ethereum-provider": "catalog:",
-    "accounts": "catalog:",
     "msw": "^2.4.9"
   },
   "contributors": [

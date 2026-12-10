@@ -5,10 +5,8 @@ import * as tempo from './tempo.js'
 test('exports', () => {
   expect(Object.keys(tempo)).toMatchInlineSnapshot(`
     [
+      "tempoId",
       "Actions",
-      "dangerous_secp256k1",
-      "tempoWallet",
-      "webAuthn",
     ]
   `)
 })
