@@ -97,7 +97,7 @@ catalog:
   '@vitejs/plugin-react': ^6.0.1
   '@vitejs/plugin-vue': 6.0.5
   '@walletconnect/ethereum-provider': 2.25.0
-  accounts: 0.18.0
+  accounts: 1.32.20261209220841
   buffer: 6.0.3
   nuxt: 4.6.4
   ox: 0.11.1

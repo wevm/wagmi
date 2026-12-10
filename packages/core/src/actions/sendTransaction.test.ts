@@ -88,7 +88,7 @@ test('behavior: value exceeds balance', async () => {
       value:  99999 ETH
 
     Details: Insufficient funds for gas * price + value
-    Version: viem@2.56.9]
+    Version: viem@2.58.10]
   `)
   await disconnect(config, { connector })
 })

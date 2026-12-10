@@ -7,14 +7,16 @@ import {
   getConnectorClient,
 } from '@wagmi/core'
 import { tempoLocalnet } from '@wagmi/core/chains'
-import {
-  dangerous_secp256k1,
-  Actions as wagmi_Actions,
-} from '@wagmi/core/tempo'
+import { Actions as wagmi_Actions } from '@wagmi/core/tempo'
 import { type Address, defineChain, http, parseUnits, webSocket } from 'viem'
 import { Actions, Addresses, Store } from 'viem/tempo'
 import { inject } from 'vitest'
-import { accounts, createRenderHook, privateKeys } from './config.js'
+import {
+  accounts,
+  createRenderHook,
+  localAccount,
+  privateKeys,
+} from './config.js'
 
 export type TempoZoneContext = {
   chainId: number
@@ -59,11 +61,7 @@ export const zoneChain = defineChain({
 
 export const config = createConfig({
   chains: [parentChain, zoneChain],
-  connectors: [
-    dangerous_secp256k1({
-      privateKey: privateKeys[0],
-    }),
-  ],
+  connectors: [localAccount({ privateKey: privateKeys[0] })],
   pollingInterval: 100,
   storage: null,
   transports: {

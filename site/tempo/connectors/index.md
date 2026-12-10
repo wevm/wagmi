@@ -1,11 +1,58 @@
+<script setup>
+import packageJson from '../../../packages/core/package.json'
+
+const accountsVersion = packageJson.peerDependencies['accounts']
+</script>
+
 # Connectors
 
-Supported Tempo connectors are thin Wagmi wrappers around the root `accounts` package.
+`wagmi/tempo` and `@wagmi/core/tempo` re-export the [`tempoId`](https://accounts.tempo.xyz/docs/guides/wagmi) connector from `accounts/wagmi`. It signs users in with Tempo ID and signs transactions with an access key.
 
-::: warning Deprecated
-These connectors work only with `accounts@0`. Use the `tempoId` connector from `accounts/wagmi` (`accounts@1`) instead. See the [migration guide](https://accounts.tempo.xyz/docs/guides/migration#wagmi).
+## Install
+
+::: code-group
+```bash-vue [pnpm]
+pnpm add accounts@{{accountsVersion}}
+```
+
+```bash-vue [npm]
+npm install accounts@{{accountsVersion}}
+```
+
+```bash-vue [yarn]
+yarn add accounts@{{accountsVersion}}
+```
+
+```bash-vue [bun]
+bun add accounts@{{accountsVersion}}
+```
 :::
 
-- [**`tempoWallet`**](/tempo/connectors/tempoWallet) Connector for the Tempo Wallet dialog
-- [**`webAuthn`**](/tempo/connectors/webAuthn) Connector for a WebAuthn EOA
-- [**`dangerous_secp256k1`**](/tempo/connectors/dangerous_secp256k1) Connector for a secp256k1 (private key) EOA
+## Usage
+
+```ts [wagmi.config.ts]
+import { createConfig, http } from 'wagmi'
+import { tempo } from 'wagmi/chains'
+import { tempoId } from 'wagmi/tempo' // [!code focus]
+
+export const config = createConfig({
+  chains: [tempo],
+  connectors: [
+    tempoId({ // [!code focus]
+      accessKey: { // [!code focus]
+        expiry: '1d', // [!code focus]
+        limits: [{ limit: '100', token: 'ousd' }], // [!code focus]
+      }, // [!code focus]
+    }), // [!code focus]
+  ],
+  transports: {
+    [tempo.id]: http(),
+  },
+})
+```
+
+See the [`accounts` docs](https://accounts.tempo.xyz/docs/guides/wagmi) for the connector's parameters.
+
+## Migrate from `tempoWallet`
+
+`tempoId` replaces the `tempoWallet`, `webAuthn`, and `dangerous_secp256k1` connectors, which worked only with `accounts@0`. The `token` and `dex` Actions and Hooks replace `Actions.wallet` and `Hooks.wallet`. See the [migration guide](https://accounts.tempo.xyz/docs/guides/migration#wagmi).

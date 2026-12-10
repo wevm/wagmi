@@ -10,7 +10,6 @@ const connectors = [
   'metaMask',
   'mock',
   'safe',
-  'tempoWallet',
   'walletConnect',
 ] as const
 type Connector = (typeof connectors)[number]
@@ -125,9 +124,7 @@ function getExport(connector: Connector, source?: string) {
     source ??
     (connector === 'injected' || connector === 'mock'
       ? '@wagmi/core'
-      : connector === 'tempoWallet'
-        ? '@wagmi/core/tempo'
-        : `../${connector}.js`)
+      : `../${connector}.js`)
   const typeName = `${connector.slice(0, 1).toUpperCase()}${connector.slice(
     1,
   )}Parameters`

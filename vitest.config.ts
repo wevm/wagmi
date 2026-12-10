@@ -72,6 +72,8 @@ export default defineConfig({
             ...defaultExclude,
           ],
           environment: 'happy-dom',
+          // `accounts/wagmi` imports `@wagmi/core`, which must resolve to source.
+          server: { deps: { inline: ['accounts'] } },
           testTimeout: 20_000,
           setupFiles: ['./packages/core/test/setup.ts'],
         },
