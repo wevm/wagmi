@@ -53,6 +53,8 @@ type AccountParameter = {
  * @param config - Config.
  * @param parameters - Parameters.
  * @returns The submitted transfer receipt and chain ID.
+ *
+ * @deprecated Use `Actions.token.transferSync` instead. The `tempoId` connector of `accounts@1` does not serve this RPC method. Migration guide: https://accounts.tempo.xyz/docs/guides/migration#wagmi
  */
 export async function transfer<config extends Config>(
   config: config,
@@ -115,6 +117,8 @@ export declare namespace transfer {
  * @param config - Config.
  * @param parameters - Parameters.
  * @returns The submitted swap receipt.
+ *
+ * @deprecated Use `Actions.dex.sellSync` or `Actions.dex.buySync` instead. The `tempoId` connector of `accounts@1` does not serve this RPC method. Migration guide: https://accounts.tempo.xyz/docs/guides/migration#wagmi
  */
 export async function swap<config extends Config>(
   config: config,
@@ -173,6 +177,8 @@ export declare namespace swap {
  * @param config - Config.
  * @param parameters - Parameters.
  * @returns Receipts for onchain deposit operations, when applicable.
+ *
+ * @deprecated Use `accounts.funding.open()` of an `accounts@1` instance instead. The `tempoId` connector of `accounts@1` does not serve this RPC method. Migration guide: https://accounts.tempo.xyz/docs/guides/migration#wagmi
  */
 export async function deposit<config extends Config>(
   config: config,

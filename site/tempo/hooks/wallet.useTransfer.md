@@ -2,6 +2,10 @@
 
 Hook for transferring a TIP-20 token via the `wallet_transfer` JSON-RPC method on the connected wallet.
 
+::: warning Deprecated
+The `tempoId` connector of `accounts@1` does not serve the `wallet_*` RPC methods that this sends, so it works with the deprecated [`tempoWallet`](/tempo/connectors/tempoWallet) connector only. Use [`token.useTransferSync`](/tempo/hooks/token.useTransfer) instead. See the [migration guide](https://accounts.tempo.xyz/docs/guides/migration#wagmi).
+:::
+
 ## Usage
 
 ::: code-group

@@ -36,6 +36,8 @@ import { type UseMutationParameters, useMutation } from '../../utils/query.js'
  *
  * @param parameters - Parameters.
  * @returns Mutation result.
+ *
+ * @deprecated Use `Hooks.token.useTransferSync` instead. The `tempoId` connector of `accounts@1` does not serve this RPC method. Migration guide: https://accounts.tempo.xyz/docs/guides/migration#wagmi
  */
 export function useTransfer<
   config extends Config = ResolvedRegister['config'],
@@ -109,6 +111,8 @@ export declare namespace useTransfer {
  *
  * @param parameters - Parameters.
  * @returns Mutation result.
+ *
+ * @deprecated Use `Hooks.dex.useSellSync` or `Hooks.dex.useBuySync` instead. The `tempoId` connector of `accounts@1` does not serve this RPC method. Migration guide: https://accounts.tempo.xyz/docs/guides/migration#wagmi
  */
 export function useSwap<
   config extends Config = ResolvedRegister['config'],
@@ -181,6 +185,8 @@ export declare namespace useSwap {
  *
  * @param parameters - Parameters.
  * @returns Mutation result.
+ *
+ * @deprecated Use `accounts.funding.open()` of an `accounts@1` instance instead. The `tempoId` connector of `accounts@1` does not serve this RPC method. Migration guide: https://accounts.tempo.xyz/docs/guides/migration#wagmi
  */
 export function useDeposit<
   config extends Config = ResolvedRegister['config'],

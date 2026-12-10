@@ -2,6 +2,10 @@
 
 Opens the wallet swap flow with optional pre-filled swap fields.
 
+::: warning Deprecated
+The `tempoId` connector of `accounts@1` does not serve the `wallet_*` RPC methods that this sends, so it works with the deprecated [`tempoWallet`](/tempo/connectors/tempoWallet) connector only. Use [`dex.sellSync`](/tempo/actions/dex.sell) or [`dex.buySync`](/tempo/actions/dex.buy) instead. See the [migration guide](https://accounts.tempo.xyz/docs/guides/migration#wagmi).
+:::
+
 The connected wallet handles signing and submission. `wallet.swap` returns the receipt of the submitted swap.
 
 ## Usage

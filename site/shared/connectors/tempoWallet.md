@@ -8,6 +8,10 @@ const connectorDependencyVersion = 'x.y.z'
 
 Connector for the Tempo Wallet dialog.
 
+::: warning Deprecated
+`tempoWallet` works only with `accounts@0`. Use the `tempoId` connector from `accounts/wagmi` (`accounts@1`) instead. See the [migration guide](https://accounts.tempo.xyz/docs/guides/migration#wagmi).
+:::
+
 ## Import
 
 ```ts-vue

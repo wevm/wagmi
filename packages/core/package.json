@@ -87,7 +87,7 @@
   },
   "peerDependencies": {
     "@tanstack/query-core": ">=5.0.0",
-    "accounts": "~0.18",
+    "accounts": "~0.18 || ~0.19 || ~0.20 || ~0.21",
     "typescript": ">=5.9.3",
     "viem": "2.x"
   },

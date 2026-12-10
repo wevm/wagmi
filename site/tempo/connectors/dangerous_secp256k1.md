@@ -2,12 +2,17 @@
 import PackageMetadata from '../../components/PackageMetadata.vue'
 import packageJson from '../../../packages/connectors/package.json'
 
-const connectorDependencyVersion = packageJson.peerDependencies['accounts']
+// The peer range joins several ranges with `||`, so install the first one.
+const connectorDependencyVersion = packageJson.peerDependencies['accounts'].split(' || ')[0]
 </script>
 
 # `dangerous_secp256k1`
 
 Connector for a Secp256k1 EOA.
+
+::: warning Deprecated
+`dangerous_secp256k1` works only with `accounts@0`. Use the `tempoId` connector from `accounts/wagmi` with the `local` plugin from `accounts/plugins` (`accounts@1`) instead. See the [migration guide](https://accounts.tempo.xyz/docs/guides/migration#wagmi).
+:::
  
 :::warning
 NOT RECOMMENDED FOR PRODUCTION USAGE. This connector stores private keys in clear text, and are bound to the session length of the storage used. Instead, use this connector for testing workflows, like end-to-end tests.

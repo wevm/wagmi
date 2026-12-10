@@ -58,6 +58,8 @@ export type TempoWalletParameters = tempoWallet.Parameters
 
 /**
  * Connector for the Tempo Wallet dialog.
+ *
+ * @deprecated Use `tempoId` from `accounts/wagmi` (`accounts@1`) instead. `tempoWallet` works only with `accounts@0`. Migration guide: https://accounts.tempo.xyz/docs/guides/migration#wagmi
  */
 export function tempoWallet(parameters: tempoWallet.Parameters = {}) {
   const {
@@ -111,6 +113,8 @@ webAuthn.type = 'webAuthn' as const
 
 /**
  * Connector for a WebAuthn EOA.
+ *
+ * @deprecated `accounts@1` has no WebAuthn adapter and runs passkeys through Tempo ID. Use `tempoId` from `accounts/wagmi` instead. `webAuthn` works only with `accounts@0`. Migration guide: https://accounts.tempo.xyz/docs/guides/migration#wagmi
  */
 export function webAuthn(parameters: webAuthn.Parameters = {}) {
   const { authUrl, ceremony, icon, name, rdns, ...providerParameters } =
@@ -147,6 +151,8 @@ dangerous_secp256k1.type = 'dangerous_secp256k1' as const
  * WARNING: NOT RECOMMENDED FOR PRODUCTION USAGE.
  * This connector stores private keys in clear text, and are bound to the session
  * length of the storage used.
+ *
+ * @deprecated Use `tempoId` from `accounts/wagmi` with the `local` plugin from `accounts/plugins` (`accounts@1`) instead. `dangerous_secp256k1` works only with `accounts@0`. Migration guide: https://accounts.tempo.xyz/docs/guides/migration#wagmi
  */
 export function dangerous_secp256k1(
   parameters: dangerous_secp256k1.Parameters = {},

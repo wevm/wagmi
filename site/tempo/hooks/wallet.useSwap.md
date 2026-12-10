@@ -2,6 +2,10 @@
 
 Hook for opening the wallet swap flow with optional pre-filled swap fields.
 
+::: warning Deprecated
+The `tempoId` connector of `accounts@1` does not serve the `wallet_*` RPC methods that this sends, so it works with the deprecated [`tempoWallet`](/tempo/connectors/tempoWallet) connector only. Use [`dex.useSellSync`](/tempo/hooks/dex.useSell) or [`dex.useBuySync`](/tempo/hooks/dex.useBuy) instead. See the [migration guide](https://accounts.tempo.xyz/docs/guides/migration#wagmi).
+:::
+
 ## Usage
 
 ::: code-group

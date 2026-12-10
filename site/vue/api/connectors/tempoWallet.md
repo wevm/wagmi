@@ -8,7 +8,8 @@ import packageJson from '../../../../packages/connectors/package.json'
 
 const packageName = '@wagmi/vue'
 const connectorsPackageName = '@wagmi/vue/connectors'
-const connectorDependencyVersion = packageJson.peerDependencies['accounts']
+// The peer range joins several ranges with `||`, so install the first one.
+const connectorDependencyVersion = packageJson.peerDependencies['accounts'].split(' || ')[0]
 </script>
 
 <!-- @include: @shared/connectors/tempoWallet.md -->

@@ -2,12 +2,17 @@
 import PackageMetadata from '../../components/PackageMetadata.vue'
 import packageJson from '../../../packages/connectors/package.json'
 
-const connectorDependencyVersion = packageJson.peerDependencies['accounts']
+// The peer range joins several ranges with `||`, so install the first one.
+const connectorDependencyVersion = packageJson.peerDependencies['accounts'].split(' || ')[0]
 </script>
 
 # `webAuthn`
 
 Connector for a WebAuthn EOA.
+
+::: warning Deprecated
+`webAuthn` works only with `accounts@0`. `accounts@1` has no WebAuthn adapter and runs each passkey ceremony through Tempo ID. Use the `tempoId` connector from `accounts/wagmi` instead. See the [migration guide](https://accounts.tempo.xyz/docs/guides/migration#wagmi).
+:::
 
 ## Install
 
