@@ -165,6 +165,9 @@ export function foundry(config: FoundryConfig = {}): FoundryResult {
 
     const crawler = new fdir()
       .withBasePath()
+      // fdir joins paths with `\` on Windows, but the filter and the chain ID
+      // lookup below expect `/`
+      .withPathSeparator('/')
       .glob('**/run-latest.json')
       .filter((path) => path.includes('/broadcast/'))
     const broadcastFiles = await crawler.crawl(broadcastDirectory).withPromise()
