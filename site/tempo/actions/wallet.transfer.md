@@ -14,7 +14,7 @@ import { config } from './config'
 
 const { receipt } = await Actions.wallet.transfer(config, {
   amount: '1.5',
-  to: '0x20c0000000000000000000000000000000000001',
+  to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
   token: 'pathUSD',
 })
 

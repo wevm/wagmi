@@ -10,7 +10,7 @@ import { Hooks } from 'wagmi/tempo'
 import { Tick } from 'viem/tempo'
 
 const { data: level } = Hooks.dex.useTickLevel({
-  base: '0x20c0000000000000000000000000000000000001',
+  base: '0x20c0000000000000000000006a37DA5C996874BE',
   tick: Tick.fromPrice('1.001'),
   isBid: true,
 })

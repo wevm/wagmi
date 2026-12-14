@@ -21,6 +21,6 @@ Once set, all transactions will use this token as the default fee token, unless 
 import { tempo } from 'wagmi/chains'
 
 const chain = tempo.extend({
-  feeToken: '0x20c0000000000000000000000000000000000001',
+  feeToken: '0x20c0000000000000000000000000000000000000',
 })
 ```

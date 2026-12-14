@@ -14,9 +14,9 @@ const swap = Hooks.wallet.useSwap()
 // Call `mutate` in response to user action (e.g. button click, form submission)
 swap.mutate({
   amount: '1.5',
-  pairToken: '0x20c0000000000000000000000000000000000001',
+  pairToken: '0x20c0000000000000000000000000000000000000',
   slippage: 0.05,
-  token: '0x20c0000000000000000000000000000000000002',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'sell',
 })
 

@@ -15,7 +15,7 @@ import { config } from './config'
 const { orderId, receipt } = await Actions.dex.placeSync(config, {
   amount: parseUnits('100', 6),
   tick: Tick.fromPrice('0.99'),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'buy',
 })
 
@@ -43,7 +43,7 @@ import { Tick } from 'viem/tempo'
 const hash = await Actions.dex.place(config, {
   amount: parseUnits('100', 6),
   tick: Tick.fromPrice('0.99'),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'buy',
 })
 const receipt = await waitForTransactionReceipt(config, { hash })

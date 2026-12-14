@@ -13,16 +13,16 @@ const burnSync = Hooks.amm.useBurnSync()
 
 // Call `mutate` in response to user action (e.g. button click, form submission)
 burnSync.mutate({
-  liquidity: parseUnits('10.5', 18),
+  liquidity: parseUnits('10.5', 6),
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  userToken: '0x20c0000000000000000000000000000000000000',
-  validatorToken: '0x20c0000000000000000000000000000000000001',
+  userToken: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorToken: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('Received user tokens:', burnSync.data?.amountUserToken)
-// @log: Received user tokens: 5250000000000000000n
+// @log: Received user tokens: 5250000n
 console.log('Received validator tokens:', burnSync.data?.amountValidatorToken)
-// @log: Received validator tokens: 5250000000000000000n
+// @log: Received validator tokens: 5250000n
 ```
 <<< @/snippets/react/config-tempo.ts{ts} [config.ts]
 :::
@@ -44,10 +44,10 @@ const { data: receipt } = useWaitForTransactionReceipt({ hash: burn.data })
 
 // Call `mutate` in response to user action (e.g. button click, form submission)
 burn.mutate({
-  liquidity: parseUnits('10.5', 18),
+  liquidity: parseUnits('10.5', 6),
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  userToken: '0x20c0000000000000000000000000000000000000',
-  validatorToken: '0x20c0000000000000000000000000000000000001',
+  userToken: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorToken: '0x20c0000000000000000000000000000000000000',
 })
 
 if (receipt) {

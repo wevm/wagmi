@@ -14,8 +14,8 @@ import { config } from './config'
 const { amountIn, receipt } = await Actions.amm.rebalanceSwapSync(config, {
   amountOut: parseUnits('10.5', 6),
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  userToken: '0x20c0000000000000000000000000000000000000',
-  validatorToken: '0x20c0000000000000000000000000000000000001',
+  userToken: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorToken: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('Amount in:', amountIn)
@@ -41,8 +41,8 @@ import { parseUnits } from 'viem'
 const hash = await Actions.amm.rebalanceSwap(config, {
   amountOut: parseUnits('10.5', 6),
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  userToken: '0x20c0000000000000000000000000000000000000',
-  validatorToken: '0x20c0000000000000000000000000000000000001',
+  userToken: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorToken: '0x20c0000000000000000000000000000000000000',
 })
 const receipt = await waitForTransactionReceipt(config, { hash })
 

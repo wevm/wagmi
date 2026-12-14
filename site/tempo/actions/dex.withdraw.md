@@ -13,7 +13,7 @@ import { config } from './config'
 
 const { receipt } = await Actions.dex.withdrawSync(config, {
   amount: parseUnits('100', 6),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('Transaction hash:', receipt.transactionHash)
@@ -36,7 +36,7 @@ import { parseUnits } from 'viem'
 
 const hash = await Actions.dex.withdraw(config, {
   amount: parseUnits('100', 6),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 const receipt = await waitForTransactionReceipt(config, { hash })
 ```

@@ -14,8 +14,8 @@ import { config } from './config'
 const { receipt } = await Actions.dex.sellSync(config, {
   amountIn: parseUnits('100', 6),
   minAmountOut: parseUnits('95', 6),
-  tokenIn: '0x20c0000000000000000000000000000000000001',
-  tokenOut: '0x20c0000000000000000000000000000000000002',
+  tokenIn: '0x20c0000000000000000000000000000000000000',
+  tokenOut: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 
 console.log('Transaction hash:', receipt.transactionHash)
@@ -39,8 +39,8 @@ import { parseUnits } from 'viem'
 const hash = await Actions.dex.sell(config, {
   amountIn: parseUnits('100', 6),
   minAmountOut: parseUnits('95', 6),
-  tokenIn: '0x20c0000000000000000000000000000000000001',
-  tokenOut: '0x20c0000000000000000000000000000000000002',
+  tokenIn: '0x20c0000000000000000000000000000000000000',
+  tokenOut: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 const receipt = await waitForTransactionReceipt(config, { hash })
 ```

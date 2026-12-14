@@ -13,8 +13,8 @@ import { config } from './config'
 
 const amountOut = await Actions.dex.getSellQuote(config, {
   amountIn: parseUnits('100', 6),
-  tokenIn: '0x20c0000000000000000000000000000000000001',
-  tokenOut: '0x20c0000000000000000000000000000000000002',
+  tokenIn: '0x20c0000000000000000000000000000000000000',
+  tokenOut: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 
 console.log('Amount received:', amountOut)
