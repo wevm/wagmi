@@ -9,7 +9,7 @@ on:
 jobs:
   issue-labeled:
     if: ${{ github.repository_owner == 'wevm' }}
-    uses: wevm/actions/.github/workflows/issue-labeled.yml@b518cf981b50a4c745a8b7335fc693f34b108a75
+    uses: wevm/actions/.github/workflows/issue-labeled.yml@a48ae01b0813ecd847b1edfaaff27c7271c9a6fb
     with:
       needs-reproduction-body: |
         Hello @${{ github.event.issue.user.login }}. 

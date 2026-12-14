@@ -9,7 +9,7 @@ on:
 jobs:
   lock-issue:
     if: ${{ github.repository_owner == 'wevm' }}
-    uses: wevm/actions/.github/workflows/lock-issue.yml@b518cf981b50a4c745a8b7335fc693f34b108a75
+    uses: wevm/actions/.github/workflows/lock-issue.yml@a48ae01b0813ecd847b1edfaaff27c7271c9a6fb
     with:
       issue-comment: |
         This issue has been locked since it has been closed for more than 14 days.
