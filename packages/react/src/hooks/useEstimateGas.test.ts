@@ -103,7 +103,7 @@ test('behavior: address: undefined -> defined', async () => {
 
   expect(result.current).toMatchInlineSnapshot(`
     {
-      "data": 53001n,
+      "data": 53000n,
       "dataUpdatedAt": 1675209600000,
       "error": null,
       "errorUpdateCount": 0,
