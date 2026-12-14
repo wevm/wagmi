@@ -120,11 +120,11 @@ You can also use [Tempo-specific Hooks](/tempo/hooks/):
 ```tsx [tokenMetadata.tsx]
 import { Hooks } from 'wagmi/tempo'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 export function TokenMetadata() {
   const { data: metadata, ...metadataQuery } = Hooks.token.useGetMetadata({ 
-    token: alphaUsd 
+    token: pathUsd 
   })
 
   if (metadataQuery.isError)
@@ -180,10 +180,10 @@ You can also use [Tempo-specific Actions](/tempo/actions/) directly via the `wag
 import { Actions } from 'wagmi/tempo'
 import { config } from './config'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 const metadata = await Actions.token.getMetadata(config, {
-  token: alphaUsd,
+  token: pathUsd,
 })
 
 console.log('Token:', metadata.name, `(${metadata.symbol})`)
@@ -208,10 +208,10 @@ export const config = createConfig({
 import { Actions } from '@wagmi/core/tempo'
 import { config } from './config'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 const metadata = await Actions.token.getMetadata(config, {
-  token: alphaUsd,
+  token: pathUsd,
 })
 
 console.log('Token:', metadata.name, `(${metadata.symbol})`)

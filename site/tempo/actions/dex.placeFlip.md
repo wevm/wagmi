@@ -16,7 +16,7 @@ const { orderId, receipt } = await Actions.dex.placeFlipSync(config, {
   amount: parseUnits('100', 6),
   flipTick: Tick.fromPrice('1.01'),
   tick: Tick.fromPrice('0.99'),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'buy',
 })
 
@@ -45,7 +45,7 @@ const hash = await Actions.dex.placeFlip(config, {
   amount: parseUnits('100', 6),
   flipTick: Tick.fromPrice('1.01'),
   tick: Tick.fromPrice('0.99'),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'buy',
 })
 const receipt = await waitForTransactionReceipt(config, { hash })

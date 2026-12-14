@@ -15,8 +15,8 @@ const sellSync = Hooks.dex.useSellSync()
 sellSync.mutate({
   amountIn: parseUnits('100', 6),
   minAmountOut: parseUnits('95', 6),
-  tokenIn: '0x20c0000000000000000000000000000000000001',
-  tokenOut: '0x20c0000000000000000000000000000000000002',
+  tokenIn: '0x20c0000000000000000000000000000000000000',
+  tokenOut: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 
 console.log('Transaction hash:', sellSync.data?.receipt.transactionHash)
@@ -42,8 +42,8 @@ const { data: receipt } = useWaitForTransactionReceipt({ hash: sell.data })
 sell.mutate({
   amountIn: parseUnits('100', 6),
   minAmountOut: parseUnits('95', 6),
-  tokenIn: '0x20c0000000000000000000000000000000000001',
-  tokenOut: '0x20c0000000000000000000000000000000000002',
+  tokenIn: '0x20c0000000000000000000000000000000000000',
+  tokenOut: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 ```
 

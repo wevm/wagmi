@@ -25,7 +25,7 @@ const { data: zoneInfo } = Hooks.zone.useZoneInfo({
       sequencer: '0x0000000000000000000000000000000000000007',
       tempoBlockNumber: 42n,
       zoneId: 7,
-      zoneTokens: ['0x20c0000000000000000000000000000000000001'],
+      zoneTokens: ['0x20c0000000000000000000000000000000000000'],
     },
   },
 })

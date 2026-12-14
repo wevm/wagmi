@@ -11,7 +11,7 @@ import { Actions } from 'wagmi/tempo'
 import { config } from './config'
 
 const unwatch = Actions.token.watchMint(config, {
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
   onMint(args, log) {
     console.log('args:', args)
   },

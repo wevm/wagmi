@@ -13,10 +13,10 @@ import { Actions } from 'wagmi/tempo'
 import { config } from './config'
 
 const result = await Actions.wallet.deposit(config, {
-  address: '0x20c0000000000000000000000000000000000001',
+  address: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
   chainId: 1,
   displayName: 'My Account',
-  token: '0x20c0000000000000000000000000000000000002',
+  token: '0x20c0000000000000000000000000000000000000',
   value: '1.5',
 })
 

@@ -11,7 +11,7 @@ import { Actions } from 'wagmi/tempo'
 import { config } from './config'
 
 const { key, base, quote, receipt } = await Actions.dex.createPairSync(config, {
-  base: '0x20c0000000000000000000000000000000000001',
+  base: '0x20c0000000000000000000000000000000000abc', // your TIP-20 token
 })
 
 console.log('Pair key:', key)
@@ -35,7 +35,7 @@ import { Actions as viem_Actions } from 'viem/tempo'
 import { waitForTransactionReceipt } from 'wagmi/actions'
 
 const hash = await Actions.dex.createPair(config, {
-  base: '0x20c0000000000000000000000000000000000001',
+  base: '0x20c0000000000000000000000000000000000abc', // your TIP-20 token
 })
 const receipt = await waitForTransactionReceipt(config, { hash })
 

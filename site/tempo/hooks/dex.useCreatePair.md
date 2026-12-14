@@ -12,7 +12,7 @@ const createPairSync = Hooks.dex.useCreatePairSync()
 
 // Call `mutate` in response to user action (e.g. button click, form submission)
 createPairSync.mutate({
-  base: '0x20c0000000000000000000000000000000000001',
+  base: '0x20c0000000000000000000000000000000000abc', // your TIP-20 token
 })
 
 console.log('Base token:', createPairSync.data?.base)
@@ -37,7 +37,7 @@ const { data: receipt } = useWaitForTransactionReceipt({ hash: createPair.data }
 
 // Call `mutate` in response to user action (e.g. button click, form submission)
 createPair.mutate({
-  base: '0x20c0000000000000000000000000000000000001',
+  base: '0x20c0000000000000000000000000000000000abc', // your TIP-20 token
 })
 
 if (receipt) {

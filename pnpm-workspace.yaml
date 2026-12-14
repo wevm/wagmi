@@ -45,6 +45,11 @@ auditConfig:
     - GHSA-mpg7-vg3p-wc3m
     - GHSA-ffhw-4r4q-5cwv
     - GHSA-7c32-79xj-j3jp
+    - GHSA-xm6h-2993-3ch9
+    - GHSA-9hmx-4f52-v64x
+    - GHSA-9239-v992-p74f
+    - GHSA-5qxq-cgm8-6j7r
+    - GHSA-343g-5v7x-x325
     - GHSA-mh29-5h37-fv8m # js-yaml: prototype pollution via merge (<<)
     - GHSA-h67p-54hq-rp68 # js-yaml: DoS via merge keys (gray-matter latest requires js-yaml v3)
     - GHSA-gv7w-rqvm-qjhr # esbuild: Deno binary integrity verification (global override breaks VitePress)
@@ -186,7 +191,7 @@ overrides:
   minimatch@<3.1.4: 3.1.4
   minimatch@5.1.8>brace-expansion: 5.0.12
   minimatch@>=5.0.0 <5.1.8: 5.1.8
-  minimatch@>=9.0.0 <11.0.8: 11.0.9
+  minimatch@>=9.0.0 <11.0.10: 11.0.10
   nanoid@<3.3.18: 3.3.18
   nitropack@<2.13.4: 2.13.4
   node-forge@<1.4.4: 1.4.4
@@ -194,7 +199,7 @@ overrides:
   picomatch@>=4.0.0 <4.0.4: '>=4.0.4'
   postcss@<8.5.23: 8.5.23
   postcss-selector-parser@>=7.0.0 <7.1.6: 7.1.6
-  protobufjs@<8.6.6: 8.6.6
+  protobufjs@<8.8.0: 8.8.1
   readdir-glob@<3.0.0: 3.0.0
   rollup@>=4.0.0 <4.59.0: 4.59.0
   semver@<5.7.2: '>=5.7.2'
