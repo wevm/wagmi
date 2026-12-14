@@ -11,16 +11,16 @@ import { Actions } from 'wagmi/tempo'
 import { config } from './config'
 
 const pool = await Actions.amm.getPool(config, {
-  userToken: '0x20c0000000000000000000000000000000000000',
-  validatorToken: '0x20c0000000000000000000000000000000000001',
+  userToken: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorToken: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('User token reserve:', pool.reserveUserToken)
-// @log: User token reserve: 1000000000000000000000n
+// @log: User token reserve: 1000000000n
 console.log('Validator token reserve:', pool.reserveValidatorToken)
-// @log: Validator token reserve: 1000000000000000000000n
+// @log: Validator token reserve: 1000000000n
 console.log('Total supply:', pool.totalSupply)
-// @log: Total supply: 1000000000000000000000n
+// @log: Total supply: 1000000000n
 ```
 
 <<< @/snippets/react/config-tempo.ts{ts} [config.ts]

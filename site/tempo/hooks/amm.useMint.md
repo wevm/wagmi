@@ -14,8 +14,8 @@ const mintSync = Hooks.amm.useMintSync()
 // Call `mutate` in response to user action (e.g. button click, form submission)
 mintSync.mutate({
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  userTokenAddress: '0x20c0000000000000000000000000000000000000',
-  validatorTokenAddress: '0x20c0000000000000000000000000000000000001',
+  userTokenAddress: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorTokenAddress: '0x20c0000000000000000000000000000000000000',
   validatorTokenAmount: parseUnits('100', 6),
 })
 
@@ -43,8 +43,8 @@ const { data: receipt } = useWaitForTransactionReceipt({ hash: mint.data })
 // Call `mutate` in response to user action (e.g. button click, form submission)
 mint.mutate({
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  userTokenAddress: '0x20c0000000000000000000000000000000000000',
-  validatorTokenAddress: '0x20c0000000000000000000000000000000000001',
+  userTokenAddress: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorTokenAddress: '0x20c0000000000000000000000000000000000000',
   validatorTokenAmount: parseUnits('100', 6),
 })
 

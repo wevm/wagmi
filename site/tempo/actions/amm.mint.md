@@ -13,8 +13,8 @@ import { config } from './config'
 
 const { liquidity, receipt } = await Actions.amm.mintSync(config, {
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  userTokenAddress: '0x20c0000000000000000000000000000000000000',
-  validatorTokenAddress: '0x20c0000000000000000000000000000000000001',
+  userTokenAddress: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorTokenAddress: '0x20c0000000000000000000000000000000000000',
   validatorTokenAmount: parseUnits('100', 6),
 })
 
@@ -40,8 +40,8 @@ import { parseUnits } from 'viem'
 
 const hash = await Actions.amm.mint(config, {
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  userTokenAddress: '0x20c0000000000000000000000000000000000000',
-  validatorTokenAddress: '0x20c0000000000000000000000000000000000001',
+  userTokenAddress: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorTokenAddress: '0x20c0000000000000000000000000000000000000',
   validatorTokenAmount: parseUnits('100', 6),
 })
 const receipt = await waitForTransactionReceipt(config, { hash })

@@ -32,7 +32,7 @@ const result = await Actions.zone.requestVerifiableWithdrawalSync(config, {
   chainId: zoneChain.id,
   revealTo:
     '0x0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798',
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('Transaction hash:', result.receipt.transactionHash)
@@ -56,7 +56,7 @@ const hash = await Actions.zone.requestVerifiableWithdrawal(config, {
   chainId: zoneChain.id,
   revealTo:
     '0x0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798',
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 const receipt = await waitForTransactionReceipt(config, { hash })
 

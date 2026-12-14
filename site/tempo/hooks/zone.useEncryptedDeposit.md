@@ -18,7 +18,7 @@ const encryptedDepositSync = Hooks.zone.useEncryptedDepositSync()
 // Call `mutate` in response to user action (e.g. button click, form submission)
 encryptedDepositSync.mutate({
   amount: parseUnits('10', 6),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
   zoneId: 7,
 })
 
@@ -49,7 +49,7 @@ const { data: receipt } = useWaitForTransactionReceipt({
 
 encryptedDeposit.mutate({
   amount: parseUnits('10', 6),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
   zoneId: 7,
 })
 

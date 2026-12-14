@@ -14,9 +14,9 @@ import { config } from './config'
 
 const { receipt } = await Actions.wallet.swap(config, {
   amount: '1.5',
-  pairToken: '0x20c0000000000000000000000000000000000001',
+  pairToken: '0x20c0000000000000000000000000000000000000',
   slippage: 0.05,
-  token: '0x20c0000000000000000000000000000000000002',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'sell',
 })
 

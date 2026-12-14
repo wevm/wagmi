@@ -30,7 +30,7 @@ import { Actions } from 'wagmi/tempo'
 const result = await Actions.zone.requestWithdrawalSync(config, {
   amount: 1_000_000n,
   chainId: zoneChain.id,
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('Transaction hash:', result.receipt.transactionHash)
@@ -52,7 +52,7 @@ import { waitForTransactionReceipt } from 'wagmi/actions'
 const hash = await Actions.zone.requestWithdrawal(config, {
   amount: 1_000_000n,
   chainId: zoneChain.id,
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 const receipt = await waitForTransactionReceipt(config, { hash })
 

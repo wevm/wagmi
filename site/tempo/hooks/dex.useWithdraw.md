@@ -14,7 +14,7 @@ const withdrawSync = Hooks.dex.useWithdrawSync()
 // Call `mutate` in response to user action (e.g. button click, form submission)
 withdrawSync.mutate({
   amount: parseUnits('100', 6),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('Transaction hash:', withdrawSync.data?.receipt.transactionHash)
@@ -39,7 +39,7 @@ const { data: receipt } = useWaitForTransactionReceipt({ hash: withdraw.data })
 // Call `mutate` in response to user action (e.g. button click, form submission)
 withdraw.mutate({
   amount: parseUnits('100', 6),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 ```
 

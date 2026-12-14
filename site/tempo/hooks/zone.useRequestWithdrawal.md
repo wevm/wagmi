@@ -19,7 +19,7 @@ const requestWithdrawalSync = Hooks.zone.useRequestWithdrawalSync()
 requestWithdrawalSync.mutate({
   amount: 1_000_000n,
   chainId: zoneChain.id,
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('Transaction hash:', requestWithdrawalSync.data?.receipt.transactionHash)
@@ -47,7 +47,7 @@ const { data: receipt } = useWaitForTransactionReceipt({
 requestWithdrawal.mutate({
   amount: 1_000_000n,
   chainId: zoneChain.id,
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log(receipt?.status)

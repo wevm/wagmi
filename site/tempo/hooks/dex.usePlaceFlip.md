@@ -17,7 +17,7 @@ placeFlipSync.mutate({
   amount: parseUnits('100', 6),
   flipTick: Tick.fromPrice('1.01'),
   tick: Tick.fromPrice('0.99'),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'buy',
 })
 
@@ -48,7 +48,7 @@ placeFlip.mutate({
   amount: parseUnits('100', 6),
   flipTick: Tick.fromPrice('1.01'),
   tick: Tick.fromPrice('0.99'),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'buy',
 })
 
