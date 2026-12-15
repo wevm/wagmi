@@ -292,7 +292,7 @@ overrides:
   picomatch@>=4.0.0 <4.0.4: '>=4.0.4'
   postcss@<8.5.23: 8.5.23
   postcss-selector-parser@>=7.0.0 <7.1.6: 7.1.6
-  protobufjs@<8.6.6: 8.6.6
+  protobufjs@<8.8.0: 8.8.1
   readdir-glob@<3.0.0: 3.0.0
   rollup@>=4.0.0 <4.59.0: 4.59.0
   semver@<5.7.2: '>=5.7.2'
@@ -9015,8 +9015,8 @@ packages:
   proto-list@1.2.4:
     resolution: {integrity: sha512-vtK/94akxsTMhe0/cbfpR+syPuszcuwhqVjJq26CuNDgFGj682oRBXOP5MJpv2r7JtE8MsiepGIqvvOTBwn2vA==}
 
-  protobufjs@8.6.6:
-    resolution: {integrity: sha512-RkLIhE+Tdc2Kpq1F4Uw6OnpAXPca7B+GSDov/GqGCqNBpVyDskQ9yReZfgM+C7xw9AAix873iQZXbBWXj6NzYQ==}
+  protobufjs@8.8.1:
+    resolution: {integrity: sha512-d9e9179bjXSJdpJ3+R9fP8hzXsnKLyxTjHLG1dUzje8a27pPyXCe6PrcRtgx2rjoM3IZzHd2vAs+6J/BsO1k7Q==}
     engines: {node: '>=12.0.0'}
 
   proxy-compare@3.0.1:
@@ -12416,14 +12416,14 @@ snapshots:
     dependencies:
       lodash.camelcase: 4.3.0
       long: 5.3.2
-      protobufjs: 8.6.6
+      protobufjs: 8.8.1
       yargs: 17.7.2
 
   '@grpc/proto-loader@0.8.1':
     dependencies:
       lodash.camelcase: 4.3.0
       long: 5.3.2
-      protobufjs: 8.6.6
+      protobufjs: 8.8.1
       yargs: 17.7.2
 
   '@hono/node-server@2.1.6(hono@4.13.16)':
@@ -17564,7 +17564,7 @@ snapshots:
   centrifuge@5.5.3:
     dependencies:
       events: 3.3.0
-      protobufjs: 8.6.6
+      protobufjs: 8.8.1
 
   chai@6.2.2: {}
 
@@ -17946,7 +17946,7 @@ snapshots:
       '@grpc/grpc-js': 1.14.6
       '@grpc/proto-loader': 0.7.15
       docker-modem: 5.0.6(supports-color@10.2.2)
-      protobufjs: 8.6.6
+      protobufjs: 8.8.1
       tar-fs: 2.1.4
       uuid: 14.0.0
     transitivePeerDependencies:
@@ -20621,7 +20621,7 @@ snapshots:
 
   proto-list@1.2.4: {}
 
-  protobufjs@8.6.6:
+  protobufjs@8.8.1:
     dependencies:
       long: 5.3.2
 
