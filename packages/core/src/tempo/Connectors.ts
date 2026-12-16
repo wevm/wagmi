@@ -188,14 +188,22 @@ function _setup(parameters: setup.Parameters) {
     let disconnect: ((error?: Error | undefined) => void) | undefined
 
     async function getAccountsModule() {
+      let accounts: Partial<AccountsModule>
       try {
-        return await import(
+        accounts = await import(
           /* turbopackOptional: true */
           'accounts'
         )
       } catch {
         throw new Error('dependency "accounts" not found')
       }
+      // accounts 1.x shares the package name but not this API, and ships its own
+      // wagmi connector, so point to it instead of failing on a missing export.
+      if (typeof accounts.dialog !== 'function')
+        throw new Error(
+          'Tempo connectors need "accounts@~0.18". For accounts 1.x, use the "tempoId" connector from "accounts/wagmi".',
+        )
+      return accounts as AccountsModule
     }
 
     async function getProvider() {
