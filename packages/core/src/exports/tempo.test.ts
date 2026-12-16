@@ -6,10 +6,6 @@ test('exports', () => {
   expect(Object.keys(tempo)).toMatchInlineSnapshot(`
     [
       "Actions",
-      "AccountUnavailableError",
-      "SignInIncompleteError",
-      "SignInRequiredError",
-      "StoreRequiredError",
       "tempoId",
     ]
   `)
