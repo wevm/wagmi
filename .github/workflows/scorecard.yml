@@ -9,6 +9,8 @@ on:
     - cron: '22 13 * * 0'
   push:
     branches: [ "main" ]
+  # Manual runs, e.g. after updating the actions allowlist for a new scorecard-action SHA.
+  workflow_dispatch:
 
 # Declare default permissions as read only.
 permissions: read-all
