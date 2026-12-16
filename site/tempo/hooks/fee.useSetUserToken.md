@@ -13,7 +13,7 @@ const setUserToken = Hooks.fee.useSetUserToken()
 
 // Call `mutate` in response to user action
 setUserToken.mutate({
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 ```
 
@@ -55,7 +55,7 @@ const { data: receipt } = useWaitForTransactionReceipt({ hash: setUserToken.data
 
 // Call `mutate` in response to user action (e.g. button click, form submission)
 setUserToken.mutate({
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 
 if (receipt) {

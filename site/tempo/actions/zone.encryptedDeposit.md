@@ -19,7 +19,7 @@ import { config } from './config'
 
 const result = await Actions.zone.encryptedDepositSync(config, {
   amount: parseUnits('10', 6),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
   zoneId: 7,
 })
 
@@ -44,7 +44,7 @@ import { waitForTransactionReceipt } from 'wagmi/actions'
 
 const hash = await Actions.zone.encryptedDeposit(config, {
   amount: parseUnits('10', 6),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
   zoneId: 7,
 })
 const receipt = await waitForTransactionReceipt(config, { hash })

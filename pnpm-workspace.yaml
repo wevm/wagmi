@@ -48,6 +48,8 @@ auditConfig:
     - GHSA-xm6h-2993-3ch9
     - GHSA-9hmx-4f52-v64x
     - GHSA-9239-v992-p74f
+    - GHSA-5qxq-cgm8-6j7r
+    - GHSA-343g-5v7x-x325
     - GHSA-mh29-5h37-fv8m # js-yaml: prototype pollution via merge (<<)
     - GHSA-h67p-54hq-rp68 # js-yaml: DoS via merge keys (gray-matter latest requires js-yaml v3)
     - GHSA-gv7w-rqvm-qjhr # esbuild: Deno binary integrity verification (global override breaks VitePress)
@@ -104,7 +106,7 @@ catalog:
   react: 19.2.0
   react-dom: 19.2.0
   solid-js: 1.9.10
-  vite: 8.2.4
+  vite: 8.2.6
   vite-plugin-solid: 2.11.12
   vue: 3.5.44
 
@@ -197,10 +199,12 @@ overrides:
   picomatch@>=4.0.0 <4.0.4: '>=4.0.4'
   postcss@<8.5.23: 8.5.23
   postcss-selector-parser@>=7.0.0 <7.1.6: 7.1.6
-  protobufjs@<8.6.6: 8.6.6
+  protobufjs@<8.8.0: 8.8.1
   readdir-glob@<3.0.0: 3.0.0
   rollup@>=4.0.0 <4.59.0: 4.59.0
   semver@<5.7.2: '>=5.7.2'
+  semver@>=6.0.0 <6.3.2: 6.3.2
+  semver@>=7.0.0 <7.8.6: 7.8.6
   source-map-js@>=1.0.0 <1.2.2: 1.2.2
   vue@<3.5.42: 3.5.44
   serialize-javascript@<7.1.3: 7.1.3
@@ -219,9 +223,10 @@ overrides:
   undici@>=8.0.0 <8.12.2: 8.12.2
   unhead@<2.1.13: 2.1.13
   uuid@<14.0.0: 14.0.0
-  vite@>=5.0.0 <6.4.5: 6.4.5
+  vite@>=5.0.0 <6.4.6: 6.4.6
   vite@>=7.0.0 <7.3.7: 7.3.7
-  vite@>=8.0.0 <8.2.4: 8.2.4
+  vite@>=8.0.0 <8.2.6: 8.2.6
+  vite@>=8.3.0 <8.3.7: 8.3.7
   wrangler@>=4.0.0 <4.59.1: '>=4.59.1'
   ws@>=7.0.0 <7.5.14: 7.5.14
   ws@>=8.0.0 <8.23.0: 8.23.0

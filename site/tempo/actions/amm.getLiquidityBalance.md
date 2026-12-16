@@ -11,8 +11,8 @@ import { config } from './config'
 
 const balance = await Actions.amm.getLiquidityBalance(config, {
   address: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  userToken: '0x20c0000000000000000000000000000000000000',
-  validatorToken: '0x20c0000000000000000000000000000000000001',
+  userToken: '0x20c0000000000000000000006a37DA5C996874BE',
+  validatorToken: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('Liquidity balance:', balance)

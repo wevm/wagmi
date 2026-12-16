@@ -12,7 +12,7 @@ import { config } from './config'
 
 const balance = await Actions.dex.getBalance(config, {
   account: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000000000000000000000',
 })
 
 console.log('DEX balance:', balance)

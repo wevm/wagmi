@@ -42,6 +42,7 @@
     "@safe-global/safe-apps-sdk": "^9.1.0",
     "@wagmi/core": "workspace:*",
     "@walletconnect/ethereum-provider": "^2.21.1",
+    "accounts": "^1",
     "typescript": ">=5.9.3",
     "viem": "2.x"
   },
@@ -62,6 +63,9 @@
       "optional": true
     },
     "@walletconnect/ethereum-provider": {
+      "optional": true
+    },
+    "accounts": {
       "optional": true
     },
     "typescript": {

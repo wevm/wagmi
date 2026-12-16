@@ -16,7 +16,7 @@ const placeSync = Hooks.dex.usePlaceSync()
 placeSync.mutate({
   amount: parseUnits('100', 6),
   tick: Tick.fromPrice('0.99'),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'buy',
 })
 
@@ -46,7 +46,7 @@ const { data: receipt } = useWaitForTransactionReceipt({ hash: place.data })
 place.mutate({
   amount: parseUnits('100', 6),
   tick: Tick.fromPrice('0.99'),
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   type: 'buy',
 })
 

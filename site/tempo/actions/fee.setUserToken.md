@@ -11,7 +11,7 @@ import { Actions } from 'wagmi/tempo'
 import { config } from './config'
 
 const { receipt } = await Actions.fee.setUserTokenSync(config, {
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 
 console.log('Transaction hash:', receipt.transactionHash)
@@ -34,7 +34,7 @@ import { Actions } from 'wagmi/tempo'
 import { waitForTransactionReceipt } from 'wagmi/actions'
 
 const hash = await Actions.fee.setUserToken(config, {
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 const receipt = await waitForTransactionReceipt(config, { hash })
 

@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Install dependencies
-        uses: wevm/actions/.github/actions/pnpm@b518cf981b50a4c745a8b7335fc693f34b108a75
+        uses: wevm/actions/.github/actions/pnpm@a48ae01b0813ecd847b1edfaaff27c7271c9a6fb
         with:
           node-version: 24.22.1
 
@@ -55,12 +55,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Install dependencies
-        uses: wevm/actions/.github/actions/pnpm@b518cf981b50a4c745a8b7335fc693f34b108a75
+        uses: wevm/actions/.github/actions/pnpm@a48ae01b0813ecd847b1edfaaff27c7271c9a6fb
         with:
           node-version: 24.22.1
 
       - name: Report build size
-        uses: wevm/actions/vendor/preactjs/compressed-size-action/2.8.0@b518cf981b50a4c745a8b7335fc693f34b108a75
+        uses: wevm/actions/vendor/preactjs/compressed-size-action/2.8.0@a48ae01b0813ecd847b1edfaaff27c7271c9a6fb
         with:
           pattern: 'packages/**/dist/**'
           repo-token: ${{ secrets.GITHUB_TOKEN }}
