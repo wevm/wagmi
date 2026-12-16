@@ -11,6 +11,7 @@ test('exports', () => {
       "metaMask",
       "mock",
       "safe",
+      "tempoId",
       "version",
       "walletConnect",
     ]

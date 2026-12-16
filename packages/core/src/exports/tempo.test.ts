@@ -5,8 +5,12 @@ import * as tempo from './tempo.js'
 test('exports', () => {
   expect(Object.keys(tempo)).toMatchInlineSnapshot(`
     [
-      "tempoId",
       "Actions",
+      "AccountUnavailableError",
+      "SignInIncompleteError",
+      "SignInRequiredError",
+      "StoreRequiredError",
+      "tempoId",
     ]
   `)
 })

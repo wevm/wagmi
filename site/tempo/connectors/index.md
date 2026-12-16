@@ -6,7 +6,7 @@ const accountsVersion = packageJson.peerDependencies['accounts']
 
 # Connectors
 
-`wagmi/tempo` and `@wagmi/core/tempo` re-export the [`tempoId`](https://accounts.tempo.xyz/docs/guides/wagmi) connector from `accounts/wagmi`. It signs users in with Tempo ID and signs transactions with an access key.
+`tempoId` is a connector whose wallet is a Tempo ID instance from [`accounts`](https://accounts.tempo.xyz). It signs users in with Tempo ID and signs transactions with an access key. Import it from `wagmi/tempo`, `wagmi/connectors`, `@wagmi/core/tempo`, or `@wagmi/connectors`. `accounts` is an optional peer dependency, and the connector loads it at its first use.
 
 ## Install
 
