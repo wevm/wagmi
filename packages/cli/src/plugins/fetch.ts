@@ -93,9 +93,9 @@ export function fetch(config: FetchConfig): FetchResult {
               ...init,
               signal: controller.signal,
             })
-            clearTimeout(timeout)
 
             abi = await parse({ response })
+            clearTimeout(timeout)
             await writeFile(
               cacheFilePath,
               `${JSON.stringify({ abi, timestamp }, undefined, 2)}\n`,
