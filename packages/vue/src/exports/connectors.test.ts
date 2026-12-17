@@ -7,7 +7,7 @@ test('exports', () => {
     [
       "injected",
       "mock",
-      "tempoWallet",
+      "tempoId",
       "baseAccount",
       "coinbaseWallet",
       "metaMask",

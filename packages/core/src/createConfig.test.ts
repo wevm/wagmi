@@ -277,11 +277,15 @@ test('behavior: properties passed through to Viem Client via getClient', () => {
 
     const {
       account: _a,
+      ccipRead: _cr,
       chain: _c,
+      dataSuffix: _d,
       extend: _e,
       key: _k,
       name: _n,
       request: _r,
+      scope: _s,
+      tokens: _to,
       transport: _tr,
       uid: _u,
       type: _ty,

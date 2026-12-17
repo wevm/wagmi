@@ -1,174 +1,111 @@
-/// <reference types="@vitest/browser-playwright" />
-
-import { connect, createConfig, disconnect, getConnection } from '@wagmi/core'
-import { tempoWallet, webAuthn } from '@wagmi/core/tempo'
-import { accounts, tempoLocal } from '@wagmi/test/tempo'
-import { Storage as AccountsStorage, Dialog } from 'accounts'
+import { Accounts, Store } from 'accounts'
+import { viem } from 'accounts/plugins'
+import * as test_ from 'accounts/test'
 import { http } from 'viem'
-import { describe, expect, test } from 'vitest'
-import { cdp } from 'vitest/browser'
+import { tempo, tempoModerato } from 'viem/tempo/chains'
+import { describe, expect, test, vi } from 'vitest'
 
-async function setupWebAuthn() {
-  const client = cdp()
-  await client.send('WebAuthn.enable')
-  const result = await client.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-      automaticPresenceSimulation: true,
+import { connect } from '../actions/connect.js'
+import { disconnect } from '../actions/disconnect.js'
+import { getConnection } from '../actions/getConnection.js'
+import { reconnect } from '../actions/reconnect.js'
+import { createConfig } from '../createConfig.js'
+import { createStorage } from '../createStorage.js'
+import { tempoId } from './Connectors.js'
+
+const chains = [tempo, tempoModerato] as const
+const transports = { [tempo.id]: http(), [tempoModerato.id]: http() }
+
+/** Returns a wagmi storage over a map, as the tabs of one page share `localStorage`. */
+function storage() {
+  const values = new Map<string, string>()
+  return createStorage({
+    storage: {
+      getItem: (key) => values.get(key) ?? null,
+      removeItem: (key) => void values.delete(key),
+      setItem: (key, value) => void values.set(key, value),
     },
   })
-  return async () => {
-    const client = cdp()
-    await client.send('WebAuthn.removeVirtualAuthenticator', {
-      authenticatorId: result.authenticatorId,
-    })
-    await client.send('WebAuthn.disable')
-  }
 }
 
-function createTempoWalletDialog(
-  address: `0x${string}`,
-  capabilities: Record<string, unknown> = {},
-) {
-  return Dialog.define({ name: 'test' }, ({ onResponse }) => ({
-    close() {},
-    destroy() {},
-    open() {},
-    syncTheme() {},
-    async syncRequests({ requests }) {
-      for (const queued of requests) {
-        if (queued.request.method !== 'wallet_connect') continue
-
-        onResponse({
-          id: queued.request.id,
-          result: {
-            accounts: [{ address, capabilities }],
-          },
-        })
-      }
-    },
-  }))
-}
-
-describe('tempoWallet', () => {
-  test('connect + getAccounts + disconnect', async () => {
+describe('tempoId', () => {
+  test('connects, reconnects a saved session, and disconnects', async () => {
+    const store = Store.memory()
+    const options = {
+      clientId: 'https://app.example.com',
+      plugins: [test_.dialog()],
+      store,
+      url: 'http://127.0.0.1:9',
+    }
     const config = createConfig({
-      chains: [tempoLocal],
-      connectors: [],
-      storage: null,
-      transports: {
-        [tempoLocal.id]: http(),
-      },
+      chains,
+      connectors: [tempoId(options)],
+      storage: storage(),
+      transports,
     })
 
-    const address = accounts[0]!.address
-    const connector = config._internal.connectors.setup(
-      tempoWallet({
-        dialog: createTempoWalletDialog(address),
-        storage: AccountsStorage.memory({ key: 'tempo-wallet-test' }),
-      }),
+    const connected = await connect(config, {
+      connector: config.connectors[0]!,
+    })
+    // A second config on the same store, as a page's next load.
+    const next = createConfig({
+      chains,
+      connectors: [tempoId(options)],
+      storage: storage(),
+      transports,
+    })
+    await reconnect(next)
+    const reconnected = getConnection(next)
+    await disconnect(next)
+
+    expect({
+      chainId: connected.chainId,
+      connector: config.connectors[0]!.id,
+      disconnected: getConnection(next).status,
+      reconnected: reconnected.status,
+      same: reconnected.address === connected.accounts[0],
+    }).toMatchInlineSnapshot(`
+      {
+        "chainId": 4217,
+        "connector": "tempoId",
+        "disconnected": "disconnected",
+        "reconnected": "connected",
+        "same": true,
+      }
+    `)
+  })
+
+  test('connects an existing instance, and follows its own sign-in and sign-out', async () => {
+    const accounts = Accounts.create({
+      clientId: 'https://app.example.com',
+      plugins: [test_.dialog(), viem()],
+      store: Store.memory(),
+      url: 'http://127.0.0.1:9',
+    })
+    const config = createConfig({
+      chains,
+      connectors: [tempoId({ instance: accounts })],
+      storage: storage(),
+      transports,
+    })
+    await reconnect(config)
+    const before = getConnection(config).status
+
+    await accounts.dialog.signIn()
+    await vi.waitFor(() =>
+      expect(getConnection(config).status).toBe('connected'),
+    )
+    const instance = await config.connectors[0]!.getInstance()
+    await accounts.signOut()
+    await vi.waitFor(() =>
+      expect(getConnection(config).status).toBe('disconnected'),
     )
 
-    expect(await connector.getAccounts()).toEqual([])
-    expect(await connector.isAuthorized()).toBe(false)
-    expect(getConnection(config).status).toBe('disconnected')
-
-    const result = await connect(config, { connector })
-    expect(result).toMatchObject({
-      accounts: [address],
-      chainId: tempoLocal.id,
-    })
-    expect(await connector.getAccounts()).toEqual([address])
-    expect(await connector.isAuthorized()).toBe(true)
-    expect(getConnection(config)).toMatchObject({
-      address,
-      addresses: [address],
-      chainId: tempoLocal.id,
-      isConnected: true,
-      status: 'connected',
-    })
-
-    await disconnect(config, { connector })
-    expect(await connector.getAccounts()).toEqual([])
-    expect(await connector.isAuthorized()).toBe(false)
-  })
-})
-
-describe('getProvider', () => {
-  test('resolves when dynamic import returns a then-only thenable', async () => {
-    const config = createConfig({
-      chains: [tempoLocal],
-      connectors: [],
-      storage: null,
-      transports: {
-        [tempoLocal.id]: http(),
-      },
-    })
-
-    const address = accounts[0]!.address
-    const dialog = createTempoWalletDialog(address)
-    const storage = AccountsStorage.memory({ key: 'tempo-metro-test' })
-
-    const originalCatch = Promise.prototype.catch
-    let provider: Promise<unknown>
-    // @ts-expect-error Simulate Metro's then-only dynamic import result.
-    Promise.prototype.catch = undefined
-    try {
-      const connector = config._internal.connectors.setup(
-        tempoWallet({ dialog, storage }),
-      )
-      provider = connector.getProvider()
-    } finally {
-      Promise.prototype.catch = originalCatch
-    }
-
-    await expect(provider).resolves.toBeDefined()
-  })
-})
-
-describe('webAuthn', () => {
-  describe('register with authorizeAccessKey', () => {
-    test('passes chainId to signKeyAuthorization', async (context) => {
-      const cleanup = await setupWebAuthn()
-      context.onTestFinished(async () => await cleanup())
-
-      const config = createConfig({
-        chains: [tempoLocal],
-        connectors: [],
-        storage: null,
-        transports: {
-          [tempoLocal.id]: http(),
-        },
-      })
-
-      const connector = config._internal.connectors.setup(
-        webAuthn({
-          authorizeAccessKey: () => ({
-            expiry: Math.floor((Date.now() + 24 * 60 * 60 * 1000) / 1000),
-          }),
-        }),
-      )
-
-      const chainId = tempoLocal.id
-
-      const result = await connector.connect({
-        capabilities: { method: 'register', name: 'ChainId Test' },
-        chainId,
-        withCapabilities: true,
-      })
-
-      expect(result.chainId).toBe(chainId)
-      expect(result.accounts[0]?.capabilities.keyAuthorization).toBeDefined()
-      expect(
-        BigInt(
-          result.accounts[0]?.capabilities.keyAuthorization
-            ?.chainId as unknown as `0x${string}`,
-        ),
-      ).toBe(BigInt(chainId))
-    })
+    expect({ before, same: instance === accounts }).toMatchInlineSnapshot(`
+      {
+        "before": "disconnected",
+        "same": true,
+      }
+    `)
   })
 })

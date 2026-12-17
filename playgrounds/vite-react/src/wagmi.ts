@@ -9,7 +9,7 @@ import {
   tempoTestnet,
 } from 'wagmi/chains'
 import { baseAccount, metaMask, walletConnect } from 'wagmi/connectors'
-import { tempoWallet } from 'wagmi/tempo'
+import { tempoId } from 'wagmi/tempo'
 
 const indexedDBStorage = {
   async getItem(name: string) {
@@ -30,7 +30,9 @@ export const config = createConfig({
       projectId: import.meta.env.VITE_WC_PROJECT_ID,
     }),
     baseAccount(),
-    tempoWallet(),
+    tempoId({
+      accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+    }),
     metaMask({ ui: { headless: true } }),
   ],
   storage: createStorage({ storage: indexedDBStorage, key: 'vite-react' }),

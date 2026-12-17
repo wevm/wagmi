@@ -25,15 +25,17 @@ import { filterQueryOptions } from './utils.js'
  * @example
  * ```ts
  * import { createConfig } from '@wagmi/core'
- * import { Actions, dangerous_secp256k1 } from '@wagmi/core/tempo'
- * import { Account } from 'viem/tempo'
+ * import { Actions, tempoId } from '@wagmi/core/tempo'
  * import { http as zoneHttp, Zone } from 'viem/tempo'
  *
  * const zoneChain = Zone.b
- * const account = Account.fromSecp256k1('0x...')
  * const config = createConfig({
  *   chains: [zoneChain],
- *   connectors: [dangerous_secp256k1({ account })],
+ *   connectors: [
+ *     tempoId({
+ *       accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+ *     }),
+ *   ],
  *   transports: {
  *     [zoneChain.id]: zoneHttp(),
  *   },
@@ -420,15 +422,17 @@ export namespace waitForTempoBlock {
  * @example
  * ```ts
  * import { createConfig } from '@wagmi/core'
- * import { Actions, dangerous_secp256k1 } from '@wagmi/core/tempo'
- * import { Account } from 'viem/tempo'
+ * import { Actions, tempoId } from '@wagmi/core/tempo'
  * import { http as zoneHttp, Zone } from 'viem/tempo'
  *
  * const zoneChain = Zone.b
- * const account = Account.fromSecp256k1('0x...')
  * const config = createConfig({
  *   chains: [zoneChain],
- *   connectors: [dangerous_secp256k1({ account })],
+ *   connectors: [
+ *     tempoId({
+ *       accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+ *     }),
+ *   ],
  *   transports: {
  *     [zoneChain.id]: zoneHttp(),
  *   },
@@ -849,15 +853,17 @@ export declare namespace encryptedDepositSync {
  * @example
  * ```ts
  * import { createConfig } from '@wagmi/core'
- * import { Actions, dangerous_secp256k1 } from '@wagmi/core/tempo'
- * import { Account } from 'viem/tempo'
+ * import { Actions, tempoId } from '@wagmi/core/tempo'
  * import { http as zoneHttp, Zone } from 'viem/tempo'
  *
  * const zoneChain = Zone.b
- * const account = Account.fromSecp256k1('0x...')
  * const config = createConfig({
  *   chains: [zoneChain],
- *   connectors: [dangerous_secp256k1({ account })],
+ *   connectors: [
+ *     tempoId({
+ *       accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+ *     }),
+ *   ],
  *   transports: {
  *     [zoneChain.id]: zoneHttp(),
  *   },
@@ -916,15 +922,17 @@ export declare namespace requestWithdrawal {
  * @example
  * ```ts
  * import { createConfig } from '@wagmi/core'
- * import { Actions, dangerous_secp256k1 } from '@wagmi/core/tempo'
- * import { Account } from 'viem/tempo'
+ * import { Actions, tempoId } from '@wagmi/core/tempo'
  * import { http as zoneHttp, Zone } from 'viem/tempo'
  *
  * const zoneChain = Zone.b
- * const account = Account.fromSecp256k1('0x...')
  * const config = createConfig({
  *   chains: [zoneChain],
- *   connectors: [dangerous_secp256k1({ account })],
+ *   connectors: [
+ *     tempoId({
+ *       accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+ *     }),
+ *   ],
  *   transports: {
  *     [zoneChain.id]: zoneHttp(),
  *   },
@@ -980,15 +988,17 @@ export declare namespace requestWithdrawalSync {
  * @example
  * ```ts
  * import { createConfig } from '@wagmi/core'
- * import { Actions, dangerous_secp256k1 } from '@wagmi/core/tempo'
- * import { Account } from 'viem/tempo'
+ * import { Actions, tempoId } from '@wagmi/core/tempo'
  * import { http as zoneHttp, Zone } from 'viem/tempo'
  *
  * const zoneChain = Zone.b
- * const account = Account.fromSecp256k1('0x...')
  * const config = createConfig({
  *   chains: [zoneChain],
- *   connectors: [dangerous_secp256k1({ account })],
+ *   connectors: [
+ *     tempoId({
+ *       accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+ *     }),
+ *   ],
  *   transports: {
  *     [zoneChain.id]: zoneHttp(),
  *   },
@@ -1049,15 +1059,17 @@ export declare namespace requestVerifiableWithdrawal {
  * @example
  * ```ts
  * import { createConfig } from '@wagmi/core'
- * import { Actions, dangerous_secp256k1 } from '@wagmi/core/tempo'
- * import { Account } from 'viem/tempo'
+ * import { Actions, tempoId } from '@wagmi/core/tempo'
  * import { http as zoneHttp, Zone } from 'viem/tempo'
  *
  * const zoneChain = Zone.b
- * const account = Account.fromSecp256k1('0x...')
  * const config = createConfig({
  *   chains: [zoneChain],
- *   connectors: [dangerous_secp256k1({ account })],
+ *   connectors: [
+ *     tempoId({
+ *       accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+ *     }),
+ *   ],
  *   transports: {
  *     [zoneChain.id]: zoneHttp(),
  *   },
