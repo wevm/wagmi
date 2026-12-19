@@ -38,3 +38,30 @@ test('compares arrays', () => {
 
   expect(deepEqual([{ foo: 'bar' }], [{ foo: 'bar', asd: 123 }])).toBe(false)
 })
+
+test('compares maps', () => {
+  expect(deepEqual(new Map([['a', 1]]), new Map([['a', 1]]))).toBe(true)
+  expect(deepEqual(new Map([['a', 1]]), new Map([['b', 2]]))).toBe(false)
+  expect(deepEqual(new Map([['a', 1]]), new Map())).toBe(false)
+  expect(
+    deepEqual(new Map([['a', undefined]]), new Map([['b', undefined]])),
+  ).toBe(false)
+  expect(
+    deepEqual(
+      new Map<string, unknown>([
+        ['a', { x: 1 }],
+        ['b', 2],
+      ]),
+      new Map<string, unknown>([
+        ['b', 2],
+        ['a', { x: 1 }],
+      ]),
+    ),
+  ).toBe(true)
+})
+
+test('compares sets', () => {
+  expect(deepEqual(new Set([1, 2]), new Set([2, 1]))).toBe(true)
+  expect(deepEqual(new Set([1]), new Set([2]))).toBe(false)
+  expect(deepEqual(new Set([1]), new Set())).toBe(false)
+})
