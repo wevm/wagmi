@@ -30,18 +30,19 @@ export async function disconnect(
     connector = connection?.connector
   }
 
-  const connections = config.state.connections
-
   if (connector) {
     await connector.disconnect()
     connector.emitter.off('change', config._internal.events.change)
     connector.emitter.off('disconnect', config._internal.events.disconnect)
     connector.emitter.on('connect', config._internal.events.connect)
-
-    connections.delete(connector.uid)
   }
 
   config.setState((x) => {
+    // Read connections from the latest state, since they may have changed while
+    // `connector.disconnect()` was pending (e.g. another connector connected).
+    const connections = new Map(x.connections)
+    if (connector) connections.delete(connector.uid)
+
     // if no connections exist, move to disconnected state
     if (connections.size === 0)
       return {
