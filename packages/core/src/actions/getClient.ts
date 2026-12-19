@@ -29,13 +29,25 @@ export type GetClientReturnType<
       : config['chains'][number]['id']
     : config['chains'][number]['id'] | undefined,
 > = [resolvedChainId] extends [config['chains'][number]['id']]
-  ? Compute<
-      Client<
-        config['_internal']['transports'][resolvedChainId],
-        Extract<config['chains'][number], { id: resolvedChainId }>
-      >
-    >
-  : undefined
+  ? ClientForChainIds<config, resolvedChainId>
+  : [Extract<resolvedChainId, config['chains'][number]['id']>] extends [never]
+    ? undefined
+    :
+        | ClientForChainIds<
+            config,
+            Extract<resolvedChainId, config['chains'][number]['id']>
+          >
+        | undefined
+
+type ClientForChainIds<
+  config extends Config,
+  chainIds extends config['chains'][number]['id'],
+> = Compute<
+  Client<
+    config['_internal']['transports'][chainIds],
+    Extract<config['chains'][number], { id: chainIds }>
+  >
+>
 
 export function getClient<
   config extends Config,

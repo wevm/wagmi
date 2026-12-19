@@ -8,13 +8,20 @@ import {
 import { arbitrumNova, optimism } from 'viem/chains'
 import { expectTypeOf, test } from 'vitest'
 
-import { createConfig } from '../createConfig.js'
+import { type Config, createConfig } from '../createConfig.js'
 import { getClient } from './getClient.js'
 
 test('default', () => {
   const client = getClient(config)
   expectTypeOf(client.chain).toEqualTypeOf<(typeof config)['chains'][number]>()
   expectTypeOf(client.transport.type).toEqualTypeOf<'http'>()
+})
+
+test('default: widened Config', () => {
+  const client = getClient(config as Config)
+
+  expectTypeOf<Extract<typeof client, undefined>>().toEqualTypeOf<undefined>()
+  if (client) expectTypeOf(client.chain.id).toEqualTypeOf<number>()
 })
 
 test('parameters: chainId', () => {
