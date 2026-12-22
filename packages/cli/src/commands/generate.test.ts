@@ -282,6 +282,38 @@ test('behavior: displays message if no contracts found', async () => {
   )
 })
 
+test('behavior: continues to next config if no contracts found', async () => {
+  const { dir } = await createFixture({
+    files: {
+      'wagmi.config.js': dedent`
+            export default [
+              {
+                out: 'empty.js',
+                contracts: [],
+              },
+              {
+                out: 'generated.js',
+                contracts: [
+                  {
+                    abi: [],
+                    name: 'Foo',
+                  },
+                ],
+              },
+            ]
+          `,
+    },
+  })
+  const spy = vi.spyOn(process, 'cwd')
+  spy.mockImplementation(() => dir)
+
+  await generate()
+
+  await expect(
+    readFile(resolve(dir, 'generated.js'), 'utf8'),
+  ).resolves.toContain('export const fooAbi = []')
+})
+
 test('behavior: throws when abi is invalid', async () => {
   const { dir } = await createFixture({
     files: {
