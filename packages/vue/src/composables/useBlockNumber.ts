@@ -78,11 +78,12 @@ export function useBlockNumber<
         chainId: params.value.chainId ?? chainId.value,
         ...(typeof params.value.watch === 'object' ? params.value.watch : {}),
       } as UseWatchBlockNumberParameters),
-      enabled:
+      enabled: Boolean(
         (params.value.query?.enabled ?? true) &&
-        (typeof params.value.watch === 'object'
-          ? params.value.watch.enabled
-          : params.value.watch),
+          (typeof params.value.watch === 'object'
+            ? (params.value.watch.enabled ?? true)
+            : params.value.watch),
+      ),
       onBlockNumber(blockNumber) {
         queryClient.setQueryData(options.value.queryKey, blockNumber)
       },
