@@ -78,4 +78,20 @@ describe.sequential('useBlockNumber', () => {
     )
     cleanup()
   })
+
+  test('parameters: watch (default)', async () => {
+    await testClient.mainnet.restart()
+
+    const { result, cleanup } = renderPrimitive(() => useBlockNumber())
+
+    await vi.waitUntil(() => result.isSuccess, { timeout: 10_000 })
+    const blockNumber = result.data!
+
+    await testClient.mainnet.mine({ blocks: 1 })
+
+    // Several polling intervals pass without an update.
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(result.data).toBe(blockNumber)
+    cleanup()
+  })
 })

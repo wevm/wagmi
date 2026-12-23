@@ -41,6 +41,19 @@ test('parameters: watch', async () => {
   await waitFor(blockNumberQuery.data, (data) => data === blockNumber + 1n)
 })
 
+test('parameters: watch (default)', async () => {
+  const [blockNumberQuery] = renderComposable(() => useBlockNumber())
+
+  await waitFor(blockNumberQuery.status, (status) => status === 'success')
+
+  const blockNumber = blockNumberQuery.data.value!
+  await testClient.optimism.mine({ blocks: 1 })
+
+  // Several polling intervals pass without an update.
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  expect(blockNumberQuery.data.value).toBe(blockNumber)
+})
+
 test('parameters: watch (reactive)', async () => {
   const watch = ref(true)
 
