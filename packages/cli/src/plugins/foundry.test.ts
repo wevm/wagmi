@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises'
+import { watch } from 'chokidar'
 import { createFixture } from 'fs-fixture'
 import { dirname, resolve } from 'pathe'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -408,4 +409,46 @@ test('watch callbacks use broadcast deployments', async () => {
       '1': '0x1234567890123456789012345678901234567890',
     },
   })
+})
+
+test('watch reports included artifacts only', async () => {
+  const excluded = 'out/Counter.t.sol/CounterTest.json'
+  const included = 'out/Counter.sol/Counter.json'
+  const fixture = await createFixture({ [excluded]: '{}', [included]: '{}' })
+  fixtures.push(fixture)
+
+  const plugin = foundry({ project: fixture.path })
+  const names: Record<string, string | undefined> = {}
+  const watcher = watch(plugin.watch.paths as string[], { ignoreInitial: true })
+  try {
+    watcher.on('change', async (path) => {
+      names[path] = (await plugin.watch.onChange(path))?.name
+    })
+    await new Promise<void>((resolve) => watcher.on('ready', resolve))
+
+    const abi = [{ type: 'fallback', stateMutability: 'payable' }]
+    await fixture.writeJson(excluded, { abi })
+    await fixture.writeJson(included, { abi })
+
+    await vi.waitFor(() => expect(Object.keys(names)).toHaveLength(2), 5_000)
+    expect(names).toEqual({
+      [fixture.getPath(excluded)]: undefined,
+      [fixture.getPath(included)]: 'Counter',
+    })
+  } finally {
+    await watcher.close()
+  }
+})
+
+test('watch keeps contract when excluded artifact with same name is removed', async () => {
+  const fixture = await createFixture({ 'out/Counter.sol/Counter.json': '{}' })
+  fixtures.push(fixture)
+
+  const { watch } = foundry({ project: fixture.path })
+  await expect(
+    watch.onRemove?.(fixture.getPath('out/Counter.t.sol/Counter.json')),
+  ).resolves.toBeUndefined()
+  await expect(
+    watch.onRemove?.(fixture.getPath('out/Foo.sol/Foo.json')),
+  ).resolves.toBe('Foo')
 })

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import dedent from 'dedent'
 import { fdir } from 'fdir'
-import { basename, extname, join, resolve } from 'pathe'
+import { basename, dirname, extname, join, resolve } from 'pathe'
 import pc from 'picocolors'
 import { z } from 'zod'
 
@@ -149,7 +149,10 @@ export function foundry(config: FoundryConfig = {}): FoundryResult {
     }
   }
 
-  function getArtifactPaths(artifactsDirectory: string) {
+  function getArtifactPaths(
+    artifactsDirectory: string,
+    directory = artifactsDirectory,
+  ) {
     const crawler = new fdir().withBasePath().globWithOptions(
       include.map((x) => `${artifactsDirectory}/**/${x}`),
       {
@@ -157,7 +160,7 @@ export function foundry(config: FoundryConfig = {}): FoundryResult {
         ignore: exclude.map((x) => `${artifactsDirectory}/**/${x}`),
       },
     )
-    return crawler.crawl(artifactsDirectory).withPromise()
+    return crawler.crawl(directory).withPromise()
   }
 
   async function getBroadcastDeployments(broadcastDirectory: string) {
@@ -247,6 +250,15 @@ export function foundry(config: FoundryConfig = {}): FoundryResult {
 
   const artifactsDirectory = join(project, foundryConfig.out)
 
+  // Chokidar doesn't support globs, so filter watched files by `include` and `exclude`
+  async function isArtifactPath(path: string) {
+    const artifactPaths = await getArtifactPaths(
+      artifactsDirectory,
+      dirname(path),
+    )
+    return artifactPaths.some((x) => resolve(x) === resolve(path))
+  }
+
   return {
     async contracts() {
       if (clean)
@@ -326,18 +338,23 @@ export function foundry(config: FoundryConfig = {}): FoundryResult {
             }
           }
         : undefined,
-      paths: [
-        ...include.map((x) => `${artifactsDirectory}/**/${x}`),
-        ...exclude.map((x) => `!${artifactsDirectory}/**/${x}`),
-      ],
+      paths: [artifactsDirectory],
       async onAdd(path) {
-        return getContract(path)
+        if (await isArtifactPath(path)) return getContract(path)
+        return
       },
       async onChange(path) {
-        return getContract(path)
+        if (await isArtifactPath(path)) return getContract(path)
+        return
       },
       async onRemove(path) {
-        return getContractName(path)
+        const removedContractName = getContractName(path)
+        const artifactPaths = await getArtifactPaths(artifactsDirectory)
+        if (
+          artifactPaths.some((x) => getContractName(x) === removedContractName)
+        )
+          return
+        return removedContractName
       },
     },
   }
