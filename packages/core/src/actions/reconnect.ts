@@ -121,6 +121,30 @@ export async function reconnect(
           status: 'disconnected',
         }))
       else config.setState((x) => ({ ...x, status: 'connected' }))
+    } else if (!connected) {
+      // Prune storage-restored connection stubs (which lack connector methods)
+      // if a user connected manually while reconnect was in flight.
+      config.setState((x) => {
+        let changed = false
+        const connections = new Map(x.connections)
+        for (const [uid, connection] of connections) {
+          if (typeof connection.connector.getChainId !== 'function') {
+            connections.delete(uid)
+            changed = true
+          }
+        }
+        if (!changed) return x
+        const current =
+          x.current && connections.has(x.current)
+            ? x.current
+            : (connections.keys().next().value ?? null)
+        return {
+          ...x,
+          connections,
+          current,
+          status: current ? x.status : 'disconnected',
+        }
+      })
     }
 
     return connections

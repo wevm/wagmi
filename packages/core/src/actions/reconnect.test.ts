@@ -177,3 +177,62 @@ test('behavior: does not strand status if `isAuthorized` rejects', async () => {
     reconnect(config, { connectors: [connector] }),
   ).resolves.toHaveLength(1)
 })
+
+test('behavior: prunes stale storage-restored connection if connect completes during reconnect', async () => {
+  let resolveSlowAuth!: (value: boolean) => void
+  const slowAuthPromise = new Promise<boolean>((resolve) => {
+    resolveSlowAuth = resolve
+  })
+
+  const storageStore: Record<string, string> = {}
+  const storage = createStorage({
+    storage: {
+      getItem: (key) => storageStore[key] ?? null,
+      setItem: (key, value) => {
+        storageStore[key] = value
+      },
+      removeItem: (key) => {
+        delete storageStore[key]
+      },
+    },
+  })
+
+  const walletA = mock({ accounts, features: { reconnect: false } })
+  const slowWallet = createConnector((config) => ({
+    ...mock({ accounts, features: { reconnect: true } })(config),
+    id: 'slow',
+    name: 'Slow',
+    isAuthorized: () => slowAuthPromise,
+  }))
+
+  // Seed storage with a prior connection for walletA
+  const initialConfig = createConfig({
+    chains: [mainnet],
+    connectors: [walletA, slowWallet],
+    storage,
+    transports: { [mainnet.id]: http() },
+  })
+  await connect(initialConfig, { connector: initialConfig.connectors[0]! })
+
+  // Recreate config from storage (restoring stub connection without methods)
+  const restoredConfig = createConfig({
+    chains: [mainnet],
+    connectors: [walletA, slowWallet],
+    storage,
+    transports: { [mainnet.id]: http() },
+  })
+  // Wait a microtask for storage hydration
+  await Promise.resolve()
+
+  const reconnectPromise = reconnect(restoredConfig)
+  // User manually connects walletA while slowWallet is still checking authorization
+  await connect(restoredConfig, { connector: restoredConfig.connectors[0]! })
+
+  resolveSlowAuth(false)
+  await expect(reconnectPromise).resolves.toStrictEqual([])
+
+  await disconnect(restoredConfig)
+  expect(restoredConfig.state.status).toEqual('disconnected')
+  expect(restoredConfig.state.current).toBeNull()
+  expect(restoredConfig.state.connections.size).toBe(0)
+})
