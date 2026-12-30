@@ -2,7 +2,7 @@ import { execSync, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { fdir } from 'fdir'
-import { basename, extname, join, resolve } from 'pathe'
+import { basename, dirname, extname, join, resolve } from 'pathe'
 import pc from 'picocolors'
 
 import type { ContractConfig, Plugin } from '../config.js'
@@ -93,7 +93,10 @@ export function hardhat(config: HardhatConfig): HardhatResult {
     }
   }
 
-  function getArtifactPaths(artifactsDirectory: string) {
+  function getArtifactPaths(
+    artifactsDirectory: string,
+    directory = artifactsDirectory,
+  ) {
     const crawler = new fdir().withBasePath().globWithOptions(
       include.map((x) => `${artifactsDirectory}/**/${x}`),
       {
@@ -101,12 +104,21 @@ export function hardhat(config: HardhatConfig): HardhatResult {
         ignore: exclude.map((x) => `${artifactsDirectory}/**/${x}`),
       },
     )
-    return crawler.crawl(artifactsDirectory).withPromise()
+    return crawler.crawl(directory).withPromise()
   }
 
   const project = resolve(process.cwd(), config.project)
   const artifactsDirectory = join(project, artifacts)
   const sourcesDirectory = join(project, sources)
+
+  // Chokidar doesn't support globs, so filter watched files by `include` and `exclude`
+  async function isArtifactPath(path: string) {
+    const artifactPaths = await getArtifactPaths(
+      artifactsDirectory,
+      dirname(path),
+    )
+    return artifactPaths.some((x) => resolve(x) === resolve(path))
+  }
 
   const { build = true, clean = false, rebuild = true } = commands
   return {
@@ -203,16 +215,14 @@ export function hardhat(config: HardhatConfig): HardhatResult {
             }
           }
         : undefined,
-      paths: [
-        artifactsDirectory,
-        ...include.map((x) => `${artifactsDirectory}/**/${x}`),
-        ...exclude.map((x) => `!${artifactsDirectory}/**/${x}`),
-      ],
+      paths: [artifactsDirectory],
       async onAdd(path) {
-        return getContract(path)
+        if (await isArtifactPath(path)) return getContract(path)
+        return
       },
       async onChange(path) {
-        return getContract(path)
+        if (await isArtifactPath(path)) return getContract(path)
+        return
       },
       async onRemove(path) {
         const filename = basename(path)

@@ -1,3 +1,4 @@
+import { watch } from 'chokidar'
 import { createFixture } from 'fs-fixture'
 import { dirname, resolve } from 'pathe'
 import { afterEach, expect, test, vi } from 'vitest'
@@ -90,3 +91,32 @@ test('contracts', async () => {
       ]
     `)
 }, 10_000)
+
+test('watch reports included artifacts only', async () => {
+  const excluded = 'artifacts/build-info/1.json'
+  const included = 'artifacts/Counter.sol/Counter.json'
+  const fixture = await createFixture({ [excluded]: '{}', [included]: '{}' })
+  fixtures.push(fixture)
+
+  const plugin = hardhat({ project: fixture.path })
+  const names: Record<string, string | undefined> = {}
+  const watcher = watch(plugin.watch.paths as string[], { ignoreInitial: true })
+  try {
+    watcher.on('change', async (path) => {
+      names[path] = (await plugin.watch.onChange(path))?.name
+    })
+    await new Promise<void>((resolve) => watcher.on('ready', resolve))
+
+    const abi = [{ type: 'fallback', stateMutability: 'payable' }]
+    await fixture.writeJson(excluded, { abi })
+    await fixture.writeJson(included, { abi, contractName: 'Counter' })
+
+    await vi.waitFor(() => expect(Object.keys(names)).toHaveLength(2), 5_000)
+    expect(names).toEqual({
+      [fixture.getPath(excluded)]: undefined,
+      [fixture.getPath(included)]: 'Counter',
+    })
+  } finally {
+    await watcher.close()
+  }
+})
