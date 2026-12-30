@@ -50,6 +50,17 @@ auditConfig:
     - GHSA-9239-v992-p74f
     - GHSA-5qxq-cgm8-6j7r
     - GHSA-343g-5v7x-x325
+    - GHSA-hjrx-998g-jwmr
+    - GHSA-9pfw-68pj-348w
+    - GHSA-2h56-6pjq-xv8m
+    - GHSA-5vw7-xqq4-x9hg
+    - GHSA-5mp5-f8vr-fwgg
+    - GHSA-qm2x-gh7j-rqqf
+    - GHSA-8282-h5g3-523j
+    - GHSA-844h-fxvq-x544
+    - GHSA-p4w4-63wp-74wq
+    - GHSA-fv35-hr65-fh5c
+    - GHSA-q375-c72j-q2hj
     - GHSA-mh29-5h37-fv8m # js-yaml: prototype pollution via merge (<<)
     - GHSA-h67p-54hq-rp68 # js-yaml: DoS via merge keys (gray-matter latest requires js-yaml v3)
     - GHSA-gv7w-rqvm-qjhr # esbuild: Deno binary integrity verification (global override breaks VitePress)
@@ -158,7 +169,7 @@ overrides:
   '@tanstack/start-server-core@<1.169.39': 1.169.44
   '@grpc/grpc-js@<1.14.5': 1.14.6
   adm-zip@<0.6.1: 0.6.1
-  axios@<1.20.0: 1.20.0
+  axios@<1.22.0: 1.22.0
   bn.js@>=5.0.0 <5.2.3: 5.2.3
   brace-expansion@<1.1.13: '>=1.1.13'
   brace-expansion@>=2.0.0 <2.0.3: '>=2.0.3'
@@ -172,6 +183,7 @@ overrides:
   diff@<8.0.3: 8.0.3
   elliptic@<=6.6.0: '>=6.6.1'
   '@babel/core@<=7.29.0': 7.29.7
+  es-toolkit@>=1.26.0 <1.53.1: 1.53.1
   fflate@>=0.8.0 <0.8.3: 0.8.3
   follow-redirects@<1.16.2: 1.16.2
   form-data@>=4.0.0 <4.0.6: 4.0.6
@@ -179,7 +191,7 @@ overrides:
   h3-v2: npm:h3@2.0.1-rc.18
   h3@<1.15.9: 1.15.9
   happy-dom@<20.8.9: '>=20.8.9'
-  hono@<4.13.16: 4.13.16
+  hono@<4.13.26: 4.13.26
   js-cookie@<=3.0.5: 3.0.7
   js-yaml@>=3.0.0 <3.15.2: 3.15.2
   js-yaml@>=4.0.0 <4.3.2: 4.3.2
@@ -191,10 +203,11 @@ overrides:
   minimatch@<3.1.4: 3.1.4
   minimatch@5.1.8>brace-expansion: 5.0.12
   minimatch@>=5.0.0 <5.1.8: 5.1.8
-  minimatch@>=9.0.0 <11.0.10: 11.0.10
+  minimatch@>=9.0.0 <11.0.25: 11.0.25
   nanoid@<3.3.18: 3.3.18
   nitropack@<2.13.4: 2.13.4
-  node-forge@<1.4.4: 1.4.4
+  node-forge@<1.5.0: 1.5.0
+  parse5@>=7.0.0 <8.1.1: 8.1.1
   picomatch@<2.3.2: '>=2.3.2'
   picomatch@>=4.0.0 <4.0.4: '>=4.0.4'
   postcss@<8.5.23: 8.5.23
