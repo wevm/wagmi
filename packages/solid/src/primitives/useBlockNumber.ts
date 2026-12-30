@@ -52,9 +52,10 @@ export function useBlockNumber<
         chainId: parameters().chainId ?? chainId(),
         ...(typeof watch === 'object' ? watch : {}),
       } as useWatchBlockNumber.SolidParameters),
-      enabled:
+      enabled: Boolean(
         (parameters().query?.enabled ?? true) &&
-        (typeof watch === 'object' ? watch.enabled : watch),
+          (typeof watch === 'object' ? (watch.enabled ?? true) : watch),
+      ),
       onBlockNumber(blockNumber) {
         queryClient.setQueryData(options().queryKey, blockNumber)
       },

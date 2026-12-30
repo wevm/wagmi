@@ -1,6 +1,7 @@
 import { accounts, testClient } from '@wagmi/test'
 import { renderHook } from '@wagmi/test/react'
 import { parseEther } from 'viem'
+import { getBlockNumber } from 'viem/actions'
 import { expect, test, vi } from 'vitest'
 
 import { useBlock } from './useBlock.js'
@@ -64,6 +65,23 @@ test('parameters: watch', async () => {
   await testClient.mainnet.mine({ blocks: 1 })
   await vi.waitFor(() => {
     expect(result.current.data?.number).toEqual(block.number + 2n)
+  })
+})
+
+test('parameters: watch (object)', async () => {
+  await testClient.mainnet.restart()
+
+  const { result } = await renderHook(() =>
+    useBlock({ watch: { pollingInterval: 100 } }),
+  )
+
+  await vi.waitUntil(() => result.current.isSuccess, { timeout: 10_000 })
+
+  // Compare with the chain, since the query cache can hold another test's block.
+  await testClient.mainnet.mine({ blocks: 1 })
+  const blockNumber = await getBlockNumber(testClient.mainnet)
+  await vi.waitFor(() => {
+    expect(result.current.data?.number).toEqual(blockNumber)
   })
 })
 

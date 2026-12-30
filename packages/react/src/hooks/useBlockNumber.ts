@@ -72,7 +72,7 @@ export function useBlockNumber<
     enabled: Boolean(
       (options.enabled ?? true) &&
         (typeof parameters.watch === 'object'
-          ? parameters.watch.enabled
+          ? (parameters.watch.enabled ?? true)
           : parameters.watch),
     ),
     onBlockNumber(blockNumber) {
