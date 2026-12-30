@@ -420,6 +420,30 @@ export function walletConnect(parameters: WalletConnectParameters) {
       const chainId = Number(connectInfo.chainId)
       const accounts = await this.getAccounts()
       config.emitter.emit('connect', { accounts, chainId })
+
+      // Manage EIP-1193 event listeners
+      // The provider can emit `'connect'` outside of `connect` (e.g. `provider.authenticate`)
+      const provider = await this.getProvider()
+      if (connect) {
+        provider.removeListener('connect', connect)
+        connect = undefined
+      }
+      if (!accountsChanged) {
+        accountsChanged = this.onAccountsChanged.bind(this)
+        provider.on('accountsChanged', accountsChanged)
+      }
+      if (!chainChanged) {
+        chainChanged = this.onChainChanged.bind(this)
+        provider.on('chainChanged', chainChanged)
+      }
+      if (!disconnect) {
+        disconnect = this.onDisconnect.bind(this)
+        provider.on('disconnect', disconnect)
+      }
+      if (!sessionDelete) {
+        sessionDelete = this.onSessionDelete.bind(this)
+        provider.on('session_delete', sessionDelete)
+      }
     },
     async onDisconnect(_error) {
       this.setRequestedChainsIds([])
