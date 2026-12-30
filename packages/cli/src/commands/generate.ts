@@ -114,7 +114,7 @@ export async function generate(options: Generate = {}) {
     if (!contracts.length && !options.watch) {
       spinner.error()
       logger.warn('No contracts found.')
-      return
+      continue
     }
     spinner.success()
 
