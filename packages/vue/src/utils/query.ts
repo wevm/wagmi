@@ -72,7 +72,11 @@ export function useQuery<queryFnData, error, data, queryKey extends QueryKey>(
     queryKeyHashFn: hashFn,
   }))
   const result = tanstack_useQuery(options) as UseQueryReturnType<data, error>
-  result.queryKey = unref(options).queryKey as QueryKey
+  Object.defineProperty(result, 'queryKey', {
+    enumerable: true,
+    configurable: true,
+    get: () => options.value.queryKey,
+  })
   return result
 }
 
