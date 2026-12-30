@@ -1,5 +1,13 @@
 # wagmi
 
+## 3.7.13
+
+### Patch Changes
+
+- Updated dependencies [[`164e32a`](https://github.com/wevm/wagmi/commit/164e32ad0a2c9c5ef101deafd1e220f0c76c3c37)]:
+  - @wagmi/core@3.6.11
+  - @wagmi/connectors@8.2.6
+
 ## 3.7.12
 
 ### Patch Changes
