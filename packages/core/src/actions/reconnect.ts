@@ -121,6 +121,35 @@ export async function reconnect(
           status: 'disconnected',
         }))
       else config.setState((x) => ({ ...x, status: 'connected' }))
+    } else if (!connected) {
+      // Nothing reconnected, but something else changed `status` (for example,
+      // another connector connected). Remove connections restored from storage
+      // and keep the live ones. Restored connections have partial connectors
+      // without the `emitter` that `setup` adds to every live connector.
+      const state = config.state
+      let live: Map<string, Connection> | undefined
+      for (const [uid, connection] of state.connections) {
+        if (connection.connector.emitter) continue
+        live ??= new Map(state.connections)
+        live.delete(uid)
+      }
+      if (live) {
+        // switch over to a live connection if the current one was removed
+        let current = state.current
+        if (live.size === 0) current = null
+        else if (
+          current &&
+          state.connections.has(current) &&
+          !live.has(current)
+        )
+          current = live.keys().next().value!
+        config.setState({
+          ...state,
+          connections: live,
+          current,
+          status: live.size === 0 ? 'disconnected' : state.status,
+        })
+      }
     }
 
     return connections
