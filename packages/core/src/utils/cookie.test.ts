@@ -69,3 +69,8 @@ test('parseCookie', () => {
     'undefined',
   )
 })
+
+test('parseCookie handles optional whitespace between cookies', () => {
+  for (const separator of [';', '; ', ';  ', ';\t'])
+    expect(parseCookie(`a=1${separator}store=a=b; b=2`, 'store')).toBe('a=b')
+})
