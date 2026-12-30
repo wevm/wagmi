@@ -6,9 +6,7 @@ test('exports', () => {
   expect(Object.keys(tempo)).toMatchInlineSnapshot(`
     [
       "Actions",
-      "dangerous_secp256k1",
-      "tempoWallet",
-      "webAuthn",
+      "tempoId",
     ]
   `)
 })

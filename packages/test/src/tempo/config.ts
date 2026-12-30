@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
+  ChainNotConfiguredError,
   type Config,
   connect,
   createConnector,
@@ -8,7 +9,6 @@ import {
 } from '@wagmi/core'
 import * as chains from '@wagmi/core/chains'
 import type { FixedArray } from '@wagmi/core/internal'
-import { dangerous_secp256k1 } from '@wagmi/core/tempo'
 import { Mnemonic } from 'ox'
 import * as React from 'react'
 import {
@@ -16,11 +16,13 @@ import {
   type Address,
   type Chain,
   type Client,
+  createClient,
   defineChain,
   type Hex,
   http,
   numberToHex,
   parseUnits,
+  SwitchChainError,
   type Transport,
 } from 'viem'
 import { sendTransactionSync } from 'viem/actions'
@@ -67,15 +69,8 @@ export const tempoLocal = defineChain({
 export const config = createConfig({
   chains: [tempoLocal],
   connectors: [
-    dangerous_secp256k1({
-      privateKey: privateKeys[0],
-      storage: createMemoryStorage(),
-    }),
-    dangerous_secp256k1({
-      privateKey: privateKeys[1],
-      storage: createMemoryStorage(),
-    }),
-    mockWallet({ accounts: [accounts[0].address, accounts[1].address] }),
+    localAccount({ privateKey: privateKeys[0] }),
+    localAccount({ privateKey: privateKeys[1] }),
   ],
   pollingInterval: 25,
   storage: null,
@@ -85,107 +80,83 @@ export const config = createConfig({
 })
 
 /**
- * Mock connector for testing tempo wallet flow methods
- * (`wallet_transfer`, `wallet_swap`, `wallet_deposit`).
- *
- * Returns canned receipts for wallet flow methods so tests can verify the
- * action wiring without needing a real wallet.
+ * Connector that signs with a local Tempo secp256k1 account, so tests need no
+ * wallet.
  */
-function mockWallet(parameters: {
-  accounts: readonly [Address, ...Address[]]
-}) {
-  let connected = false
-  let connectedChainId: number = tempoLocal.id
+export function localAccount(parameters: { privateKey: Hex }) {
+  const account = tempo_Account.fromSecp256k1(parameters.privateKey)
 
-  const receipt = {
-    blockHash:
-      '0x0000000000000000000000000000000000000000000000000000000000000001',
-    blockNumber: 1n,
-    contractAddress: null,
-    cumulativeGasUsed: 1n,
-    effectiveGasPrice: 1n,
-    from: '0x0000000000000000000000000000000000000001',
-    gasUsed: 1n,
-    logs: [],
-    logsBloom: '0x0',
-    status: 'success',
-    to: null,
-    transactionHash:
-      '0x0000000000000000000000000000000000000000000000000000000000000002',
-    transactionIndex: 0,
-    type: 'tempo',
-  } as const
+  return createConnector((config) => {
+    let connected = false
+    let currentChainId: number = config.chains[0].id
 
-  return createConnector((config) => ({
-    id: 'mock-wallet',
-    name: 'Mock Wallet Connector',
-    type: 'mockWallet' as const,
-    async setup() {
-      connectedChainId = config.chains[0].id
-    },
-    async connect({ chainId } = {}) {
-      connected = true
-      const currentChainId = chainId ?? (await this.getChainId())
-      connectedChainId = currentChainId
-      return {
-        accounts: parameters.accounts as readonly Address[],
-        chainId: currentChainId,
-      } as never
-    },
-    async disconnect() {
-      connected = false
-    },
-    async getAccounts() {
-      return parameters.accounts
-    },
-    async getChainId() {
-      return connectedChainId
-    },
-    async isAuthorized() {
-      return connected
-    },
-    onAccountsChanged(accounts) {
-      config.emitter.emit('change', {
-        accounts: accounts as readonly Address[],
-      })
-    },
-    onChainChanged(chain) {
-      config.emitter.emit('change', { chainId: Number(chain) })
-    },
-    async onDisconnect() {
-      connected = false
-      config.emitter.emit('disconnect')
-    },
-    async getProvider() {
-      return {
-        on() {},
-        removeListener() {},
-        async request({ method }: { method: string }) {
-          if (method === 'eth_chainId') return numberToHex(connectedChainId)
-          if (method === 'eth_accounts' || method === 'eth_requestAccounts')
-            return parameters.accounts
-          if (method === 'wallet_transfer')
-            return { chainId: connectedChainId, receipt }
-          if (method === 'wallet_swap') return { receipt }
-          if (method === 'wallet_deposit') return { receipts: [receipt] }
-          return null
-        },
-      }
-    },
-  }))
-}
-
-function createMemoryStorage() {
-  const map = new Map<string, unknown>()
-  return {
-    getItem: (key: string) => (map.get(key) ?? null) as never,
-    setItem: (key: string, value: unknown) => {
-      map.set(key, value)
-    },
-    removeItem: (key: string) => {
-      map.delete(key)
-    },
-  }
+    return {
+      id: 'localAccount',
+      name: 'Local Account',
+      type: 'localAccount' as const,
+      async connect({ chainId, withCapabilities } = {}) {
+        connected = true
+        if (chainId) currentChainId = chainId
+        return {
+          accounts: (withCapabilities
+            ? [{ address: account.address, capabilities: {} }]
+            : [account.address]) as never,
+          chainId: currentChainId,
+        }
+      },
+      async disconnect() {
+        connected = false
+      },
+      async getAccounts() {
+        return connected ? [account.address] : []
+      },
+      async getChainId() {
+        return currentChainId
+      },
+      async getClient({ chainId } = {}) {
+        const chain = config.chains.find(
+          (chain) => chain.id === (chainId ?? currentChainId),
+        )
+        const transport = chain && config.transports?.[chain.id]
+        if (!chain || !transport) throw new ChainNotConfiguredError()
+        return createClient({ account, chain, transport }) as never
+      },
+      async getProvider() {
+        return {
+          on() {},
+          removeListener() {},
+          async request({ method }: { method: string }) {
+            if (method === 'eth_chainId') return numberToHex(currentChainId)
+            if (method === 'eth_accounts' || method === 'eth_requestAccounts')
+              return connected ? [account.address] : []
+            return null
+          },
+        }
+      },
+      async isAuthorized() {
+        return connected
+      },
+      async switchChain({ chainId }) {
+        const chain = config.chains.find((chain) => chain.id === chainId)
+        if (!chain) throw new SwitchChainError(new ChainNotConfiguredError())
+        currentChainId = chainId
+        config.emitter.emit('change', { chainId })
+        return chain
+      },
+      onAccountsChanged(accounts) {
+        config.emitter.emit('change', {
+          accounts: accounts as readonly Address[],
+        })
+      },
+      onChainChanged(chain) {
+        config.emitter.emit('change', { chainId: Number(chain) })
+      },
+      async onDisconnect() {
+        connected = false
+        config.emitter.emit('disconnect')
+      },
+    }
+  })
 }
 
 export const queryClient = new QueryClient()

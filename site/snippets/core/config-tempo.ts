@@ -1,9 +1,13 @@
 import { createConfig, http } from '@wagmi/core'
 import { tempo } from '@wagmi/core/chains'
-import { tempoWallet } from '@wagmi/core/tempo'
+import { tempoId } from '@wagmi/core/tempo'
 
 export const config = createConfig({
-  connectors: [tempoWallet()],
+  connectors: [
+    tempoId({
+      accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+    }),
+  ],
   chains: [tempo],
   multiInjectedProviderDiscovery: false,
   transports: {

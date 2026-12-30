@@ -7,9 +7,7 @@ test('exports', () => {
     [
       "Actions",
       "Hooks",
-      "dangerous_secp256k1",
-      "tempoWallet",
-      "webAuthn",
+      "tempoId",
     ]
   `)
 })

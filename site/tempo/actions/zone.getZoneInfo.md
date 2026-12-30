@@ -14,13 +14,17 @@ Zone actions and hooks require `viem >=2.56.2`.
 
 ```ts [example.ts]
 import { createConfig } from 'wagmi'
-import { webAuthn } from 'wagmi/tempo'
+import { tempoId } from 'wagmi/tempo'
 import { http as zoneHttp, Zone } from 'viem/tempo'
 
 const zoneChain = Zone.b
 
 const config = createConfig({
-  connectors: [webAuthn()],
+  connectors: [
+    tempoId({
+      accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+    }),
+  ],
   chains: [zoneChain],
   multiInjectedProviderDiscovery: false,
   transports: {

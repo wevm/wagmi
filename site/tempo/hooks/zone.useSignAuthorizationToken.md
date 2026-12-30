@@ -29,13 +29,17 @@ console.log('Token:', result.token)
 ```ts [wagmi.config.ts] filename="wagmi.config.ts"
 // @noErrors
 import { createConfig } from 'wagmi'
-import { webAuthn } from 'wagmi/tempo'
+import { tempoId } from 'wagmi/tempo'
 import { http as zoneHttp, Zone } from 'viem/tempo'
 
 const zoneChain = Zone.b
 
 export const config = createConfig({
-  connectors: [webAuthn()],
+  connectors: [
+    tempoId({
+      accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+    }),
+  ],
   chains: [zoneChain],
   multiInjectedProviderDiscovery: false,
   transports: {

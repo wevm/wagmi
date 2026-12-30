@@ -87,7 +87,7 @@ describe('useBuy', () => {
         amountOut: parseUnits('100', 6),
         maxAmountIn: parseUnits('50', 6), // Way too low for 1% premium
       }),
-    ).rejects.toThrow('The contract function "swapExactAmountOut" reverted')
+    ).rejects.toThrow('The required input exceeds the slippage maximum')
   })
 
   test('behavior: fails with insufficient liquidity', async () => {
@@ -105,7 +105,7 @@ describe('useBuy', () => {
         amountOut: parseUnits('100', 6),
         maxAmountIn: parseUnits('150', 6),
       }),
-    ).rejects.toThrow('The contract function "swapExactAmountOut" reverted')
+    ).rejects.toThrow('Not enough liquidity in the order book')
   })
 })
 
@@ -196,7 +196,7 @@ describe('useCancel', () => {
       result.current.mutateAsync({
         orderId: 999n,
       }),
-    ).rejects.toThrow('The contract function "cancel" reverted')
+    ).rejects.toThrow('Order 999 does not exist or is already filled')
   })
 })
 
@@ -732,7 +732,7 @@ describe('useSell', () => {
         amountIn: parseUnits('100', 6),
         minAmountOut: parseUnits('150', 6), // Way too high
       }),
-    ).rejects.toThrow('The contract function "swapExactAmountIn" reverted')
+    ).rejects.toThrow('The output amount is below the slippage minimum')
   })
 
   test('behavior: fails with insufficient liquidity', async () => {
@@ -750,7 +750,7 @@ describe('useSell', () => {
         amountIn: parseUnits('100', 6),
         minAmountOut: parseUnits('50', 6),
       }),
-    ).rejects.toThrow('The contract function "swapExactAmountIn" reverted')
+    ).rejects.toThrow('Not enough liquidity in the order book')
   })
 })
 

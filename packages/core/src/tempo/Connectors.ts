@@ -1,447 +1,241 @@
-import type {
-  Provider as AccountsProvider,
-  Rpc as AccountsRpc,
-  dangerous_secp256k1 as accountsDangerousSecp256k1,
-  dialog as accountsDialog,
-  webAuthn as accountsWebAuthn,
-} from 'accounts'
+import type { Plugin } from 'accounts'
+import type { TempoId } from 'accounts/tempo-id'
+import type { Address } from 'viem'
+
 import {
-  type Address,
-  numberToHex,
-  type ProviderConnectInfo,
-  type RpcError,
-  SwitchChainError,
-  UserRejectedRequestError,
-  withRetry,
-} from 'viem'
-import { parseAccount } from 'viem/utils'
-
-import { createConnector } from '../connectors/createConnector.js'
-import type { Connector } from '../createConfig.js'
-import { ChainNotConfiguredError } from '../errors/config.js'
-
-type AccountsModule = {
-  dialog: typeof accountsDialog
-  Provider: typeof AccountsProvider
-  dangerous_secp256k1: typeof accountsDangerousSecp256k1
-  webAuthn: typeof accountsWebAuthn
-}
-type AccountsDialogParameters = NonNullable<
-  Parameters<typeof accountsDialog>[0]
->
-type AccountsProviderParameters = NonNullable<
-  Parameters<typeof AccountsProvider.create>[0]
->
-type AccountsAdapter = NonNullable<AccountsProviderParameters['adapter']>
-type AccountsDangerousSecp256k1Parameters = NonNullable<
-  Parameters<typeof accountsDangerousSecp256k1>[0]
->
-type AccountsWebAuthnParameters = NonNullable<
-  Parameters<typeof accountsWebAuthn>[0]
->
-type Provider = Pick<
-  ReturnType<typeof AccountsProvider.create>,
-  'getAccount' | 'getClient' | 'on' | 'removeListener' | 'request'
->
-type AccountsConnectParameters = NonNullable<
-  AccountsRpc.wallet_connect.Decoded['params']
->[0]
-type CapabilitiesRequest = AccountsConnectParameters['capabilities']
-type InternalAccount =
-  AccountsRpc.wallet_connect.Encoded['returns']['accounts'][number]
-
-const tempoWalletIcon =
-  'data:image/svg+xml,<svg width="269" height="269" viewBox="0 0 269 269" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="269" height="269" fill="black"/><path d="M123.273 190.794H93.445L121.09 105.318H85.7334L93.445 80.2642H191.95L184.238 105.318H150.773L123.273 190.794Z" fill="white"/></svg>'
-
-/** @deprecated use `tempoWallet.Parameters` instead */
-export type TempoWalletParameters = tempoWallet.Parameters
+  type CreateConnectorFn,
+  createConnector,
+} from '../connectors/createConnector.js'
 
 /**
- * Connector for the Tempo Wallet dialog.
- */
-export function tempoWallet(parameters: tempoWallet.Parameters = {}) {
-  const {
-    dialog: dialogOption,
-    host,
-    icon = tempoWalletIcon,
-    name,
-    rdns,
-    theme,
-    ...providerParameters
-  } = parameters
-
-  return _setup({
-    createAdapter(accounts) {
-      return accounts.dialog({
-        dialog: dialogOption,
-        host,
-        icon,
-        name,
-        rdns,
-        theme,
-      })
-    },
-    icon,
-    id: rdns ?? 'xyz.tempo',
-    name: name ?? 'Tempo Wallet',
-    providerParameters,
-    rdns: rdns ?? 'xyz.tempo',
-    type: 'injected',
-  })
-}
-
-export declare namespace tempoWallet {
-  export type Parameters = Omit<
-    AccountsProviderParameters,
-    'adapter' | 'chains'
-  > &
-    AccountsDialogParameters
-
-  export type ConnectParameters<withCapabilities extends boolean = false> =
-    setup.ConnectParameters<withCapabilities>
-
-  export type ConnectReturnType<withCapabilities extends boolean = false> =
-    setup.ConnectReturnType<withCapabilities>
-}
-
-/** @deprecated use `webAuthn.Parameters` instead */
-export type WebAuthnParameters = webAuthn.Parameters
-
-webAuthn.type = 'webAuthn' as const
-
-/**
- * Connector for a WebAuthn EOA.
- */
-export function webAuthn(parameters: webAuthn.Parameters = {}) {
-  const { authUrl, ceremony, icon, name, rdns, ...providerParameters } =
-    parameters
-
-  return _setup({
-    createAdapter(accounts) {
-      return ceremony
-        ? accounts.webAuthn({ ceremony, icon, name, rdns })
-        : accounts.webAuthn({ authUrl, icon, name, rdns })
-    },
-    icon,
-    id: 'webAuthn',
-    name: name ?? 'EOA (WebAuthn)',
-    providerParameters,
-    rdns,
-    type: 'webAuthn',
-  })
-}
-
-export declare namespace webAuthn {
-  export type Parameters = AccountsWebAuthnParameters &
-    Omit<AccountsProviderParameters, 'adapter' | 'chains'>
-}
-
-/** @deprecated use `dangerous_secp256k1.Parameters` instead */
-export type Dangerous_Secp256k1Parameters = dangerous_secp256k1.Parameters
-
-dangerous_secp256k1.type = 'dangerous_secp256k1' as const
-
-/**
- * Connector for a Secp256k1 EOA.
+ * Connector for [Tempo ID](https://accounts.tempo.xyz): a wallet whose session is the connection.
+ * A sign-in connects, and a sign-out disconnects.
  *
- * WARNING: NOT RECOMMENDED FOR PRODUCTION USAGE.
- * This connector stores private keys in clear text, and are bound to the session
- * length of the storage used.
+ * The connector adapts the controller of `TempoId.create`, from `accounts/tempo-id`, to wagmi.
+ * `accounts` is an optional peer dependency, so an app that uses the connector installs it. The
+ * connector imports `accounts` at its first use: `setup` in a browser, or any other call. The
+ * errors that the connector throws, such as `SignInRequiredError`, are exports of
+ * `accounts/tempo-id`.
+ *
+ * With `instance`, the connector connects an instance that the app created with `Accounts.create`
+ * and the `viem` plugin, such as one that the rest of the app shares.
+ *
+ * @example
+ * ```ts
+ * import { connect, createConfig, http } from '@wagmi/core'
+ * import { tempo } from '@wagmi/core/chains'
+ * import { tempoId } from '@wagmi/core/tempo'
+ *
+ * const config = createConfig({
+ *   chains: [tempo],
+ *   connectors: [
+ *     tempoId({ accessKey: { expiry: '1d', limits: [{ limit: '10', token: 'ousd' }] } }),
+ *   ],
+ *   transports: { [tempo.id]: http() },
+ * })
+ *
+ * await connect(config, { connector: config.connectors[0]! })
+ * ```
+ *
+ * @param parameters - The options of `TempoId.create` but `chains`, `transports`, and
+ *   `shouldConnect`, which the connector takes from the config, or an existing `instance`. See the
+ *   [`accounts` docs](https://accounts.tempo.xyz/docs/guides/wagmi).
+ * @returns The connector.
  */
-export function dangerous_secp256k1(
-  parameters: dangerous_secp256k1.Parameters = {},
-) {
-  const { icon, name, privateKey, rdns, ...providerParameters } = parameters
+export function tempoId<const plugins extends readonly Plugin.Option[] = []>(
+  parameters: tempoId.Parameters<plugins> = {},
+): CreateConnectorFn<tempoId.Provider, tempoId.Properties<plugins>> {
+  return createConnector<tempoId.Provider, tempoId.Properties<plugins>>(
+    (config) => {
+      let controller: Promise<TempoId.TempoId<plugins>> | undefined
+      // wagmi's `reconnect` calls `isAuthorized`, then `connect` with `isReconnecting`. The
+      // controller's `restore` does both, so `connect` takes the result of `isAuthorized`.
+      let restoring: ReturnType<TempoId.TempoId['restore']> | undefined
 
-  return _setup({
-    createAdapter(accounts) {
-      return accounts.dangerous_secp256k1({ icon, name, privateKey, rdns })
-    },
-    icon,
-    id: 'secp256k1',
-    name: name ?? 'EOA (Secp256k1)',
-    providerParameters,
-    rdns,
-    type: 'secp256k1',
-  })
-}
-
-export declare namespace dangerous_secp256k1 {
-  export type Parameters = AccountsDangerousSecp256k1Parameters &
-    Omit<AccountsProviderParameters, 'adapter' | 'chains'>
-}
-
-function _setup(parameters: setup.Parameters) {
-  type Properties = {
-    connect<withCapabilities extends boolean = false>(
-      parameters?: setup.ConnectParameters<withCapabilities>,
-    ): Promise<setup.ConnectReturnType<withCapabilities>>
-  }
-
-  return createConnector<Provider, Properties>((config) => {
-    const chains = config.chains
-    let providerPromise: Promise<Provider> | undefined
-
-    let accountsChanged: Connector['onAccountsChanged'] | undefined
-    let chainChanged: ((chain: string) => void) | undefined
-    let connect: ((connectInfo: ProviderConnectInfo) => void) | undefined
-    let disconnect: ((error?: Error | undefined) => void) | undefined
-
-    async function getAccountsModule() {
-      let accounts: Partial<AccountsModule>
-      try {
-        accounts = await import(
-          /* turbopackOptional: true */
-          'accounts'
-        )
-      } catch {
-        throw new Error('dependency "accounts" not found')
+      /** Returns whether wagmi's storage names no current connection, or this connector's. */
+      async function shouldConnect() {
+        // Without storage, the connector cannot read wagmi's current connection, so it connects
+        // nothing, never over another wallet.
+        if (!config.storage) return false
+        const store = (await config.storage.getItem('store')) as
+          | {
+              state?: {
+                connections?: Map<string, { connector?: { id?: string } }>
+                current?: string | null
+              }
+            }
+          | null
+          | undefined
+        const current = store?.state?.current
+        const holder = current
+          ? store?.state?.connections?.get?.(current)?.connector?.id
+          : undefined
+        return !holder || holder === 'tempoId'
       }
-      // accounts 1.x shares the package name but not this API, and ships its own
-      // wagmi connector, so point to it instead of failing on a missing export.
-      if (typeof accounts.dialog !== 'function')
-        throw new Error(
-          'Tempo connectors need "accounts@~0.18". For accounts 1.x, use the "tempoId" connector from "accounts/wagmi".',
-        )
-      return accounts as AccountsModule
-    }
 
-    async function getProvider() {
-      providerPromise ??= (async () => {
-        const accounts = await getAccountsModule()
-        return accounts.Provider.create({
-          ...parameters.providerParameters,
-          adapter: parameters.createAdapter(accounts),
-          chains: config.chains as never,
-          transports: config.transports as never,
-        }) as unknown as Provider
-      })()
-
-      return await providerPromise
-    }
-
-    return {
-      icon: parameters.icon,
-      id: parameters.id,
-      name: parameters.name,
-      rdns: parameters.rdns,
-      type: parameters.type,
-      async connect(connectParameters = {}) {
-        const { chainId, isReconnecting, withCapabilities } = connectParameters
-        const capabilities =
-          'capabilities' in connectParameters
-            ? connectParameters.capabilities
-            : undefined
-
-        let accounts: readonly InternalAccount[] = []
-        let currentChainId: number | undefined
-
-        if (isReconnecting) {
-          accounts = await this.getAccounts()
-            .then((accounts) =>
-              accounts.map((address) => ({ address, capabilities: {} })),
-            )
-            .catch(() => [])
-        }
-
-        try {
-          if (!accounts.length && !isReconnecting) {
-            const provider = await getProvider()
-            const response = (await provider.request({
-              method: 'wallet_connect',
-              params: [
-                {
-                  ...(chainId ? { chainId } : {}),
-                  ...(capabilities ? { capabilities } : {}),
-                },
-              ] as never,
-            })) as AccountsRpc.wallet_connect.Encoded['returns']
-            accounts = response.accounts
+      /** Returns the controller, which the first call imports and creates. */
+      function load() {
+        controller ??= import('accounts/tempo-id').then((module) => {
+          const options = {
+            chains: config.chains,
+            shouldConnect,
+            transports: config.transports,
           }
+          const created = (
+            parameters.instance
+              ? module.TempoId.create({
+                  ...options,
+                  instance: parameters.instance,
+                })
+              : module.TempoId.create<plugins>({ ...parameters, ...options })
+          ) as TempoId.TempoId<plugins>
+          created.subscribe((event) => {
+            if (event.type === 'accountsChanged')
+              return config.emitter.emit('change', { accounts: event.accounts })
+            if (event.type === 'chainChanged')
+              return config.emitter.emit('change', { chainId: event.chainId })
+            if (event.type === 'connect')
+              return config.emitter.emit('connect', {
+                accounts: event.accounts,
+                chainId: event.chainId,
+              })
+            config.emitter.emit('disconnect')
+          })
+          return created
+        })
+        return controller
+      }
 
-          currentChainId ??= await this.getChainId()
-          if (!currentChainId) throw new ChainNotConfiguredError()
-
-          const provider = await getProvider()
-          if (connect) {
-            provider.removeListener('connect', connect)
-            connect = undefined
-          }
-          if (!accountsChanged) {
-            accountsChanged = this.onAccountsChanged.bind(this)
-            provider.on('accountsChanged', accountsChanged as never)
-          }
-          if (!chainChanged) {
-            chainChanged = this.onChainChanged.bind(this)
-            provider.on('chainChanged', chainChanged)
-          }
-          if (!disconnect) {
-            disconnect = this.onDisconnect.bind(this)
-            provider.on('disconnect', disconnect)
-          }
-
+      return {
+        async connect(parameters = {}) {
+          const { isReconnecting, withCapabilities, ...rest } = parameters
+          const pending = restoring
+          restoring = undefined
+          const tempoId = await load()
+          const result = await (async () => {
+            if (!isReconnecting) return tempoId.connect(rest)
+            const restored = await (pending ?? tempoId.restore())
+            if (restored) return restored
+            const { SignInIncompleteError } = await import('accounts/tempo-id')
+            throw new SignInIncompleteError()
+          })()
           return {
-            accounts: (withCapabilities
-              ? accounts
-              : accounts.map((account) => account.address)) as never,
-            chainId: currentChainId,
+            accounts: withCapabilities
+              ? result.accounts.map((address) => ({
+                  address,
+                  capabilities: {},
+                }))
+              : result.accounts,
+            chainId: result.chainId,
+          } as never
+        },
+        async disconnect() {
+          return (await load()).disconnect()
+        },
+        async getAccounts() {
+          return (await load()).getAccounts()
+        },
+        async getChainId() {
+          return (await load()).getChainId()
+        },
+        async getClient(parameters) {
+          return (await load()).getClient(parameters)
+        },
+        async getInstance() {
+          return (await load()).getInstance()
+        },
+        async getProvider(parameters) {
+          return (await load()).getProvider(parameters)
+        },
+        id: 'tempoId',
+        async isAuthorized() {
+          const pending = load().then((tempoId) => tempoId.restore())
+          restoring = pending
+          try {
+            return (await pending) !== undefined
+          } catch (error) {
+            if (restoring === pending) restoring = undefined
+            throw error
           }
-        } catch (error) {
-          const rpcError = error as RpcError
-          if (rpcError.code === UserRejectedRequestError.code)
-            throw new UserRejectedRequestError(rpcError)
-          throw rpcError
-        }
-      },
-      async disconnect() {
-        const provider = await getProvider()
-
-        if (chainChanged) {
-          provider.removeListener('chainChanged', chainChanged)
-          chainChanged = undefined
-        }
-        if (disconnect) {
-          provider.removeListener('disconnect', disconnect)
-          disconnect = undefined
-        }
-        if (!connect) {
-          connect = this.onConnect?.bind(this)
-          if (connect) provider.on('connect', connect)
-        }
-
-        await provider.request({ method: 'wallet_disconnect' })
-      },
-      async getAccounts() {
-        const provider = await getProvider()
-        return await provider.request({ method: 'eth_accounts' })
-      },
-      async getChainId() {
-        const provider = await getProvider()
-        return Number(await provider.request({ method: 'eth_chainId' }))
-      },
-      async getClient({ chainId } = {}) {
-        const provider = await getProvider()
-        // Always provide a JSON-RPC account; the SDK provider performs
-        // access key orchestration internally before signing.
-        const { address } = provider.getAccount()
-        return Object.assign(provider.getClient({ chainId }), {
-          account: parseAccount(address),
-        }) as never
-      },
-      async getProvider() {
-        return await getProvider()
-      },
-      async isAuthorized() {
-        try {
-          const accounts = await withRetry(() => this.getAccounts())
-          return !!accounts.length
-        } catch {
-          return false
-        }
-      },
-      onAccountsChanged(accounts) {
-        config.emitter.emit('change', {
-          accounts: accounts as readonly Address[],
-        })
-      },
-      onChainChanged(chain) {
-        config.emitter.emit('change', { chainId: Number(chain) })
-      },
-      async onConnect(connectInfo) {
-        const accounts = await this.getAccounts()
-        if (accounts.length === 0) return
-
-        const chainId = Number(connectInfo.chainId)
-        config.emitter.emit('connect', { accounts, chainId })
-
-        const provider = await getProvider()
-        if (connect) {
-          provider.removeListener('connect', connect)
-          connect = undefined
-        }
-        if (!accountsChanged) {
-          accountsChanged = this.onAccountsChanged.bind(this)
-          provider.on('accountsChanged', accountsChanged as never)
-        }
-        if (!chainChanged) {
-          chainChanged = this.onChainChanged.bind(this)
-          provider.on('chainChanged', chainChanged)
-        }
-        if (!disconnect) {
-          disconnect = this.onDisconnect.bind(this)
-          provider.on('disconnect', disconnect)
-        }
-      },
-      async onDisconnect(_error) {
-        const provider = await getProvider()
-
-        config.emitter.emit('disconnect')
-
-        if (chainChanged) {
-          provider.removeListener('chainChanged', chainChanged)
-          chainChanged = undefined
-        }
-        if (disconnect) {
-          provider.removeListener('disconnect', disconnect)
-          disconnect = undefined
-        }
-        if (!connect) {
-          connect = this.onConnect?.bind(this)
-          if (connect) provider.on('connect', connect)
-        }
-      },
-      async setup() {
-        if (!connect) {
-          const provider = await getProvider()
-          connect = this.onConnect?.bind(this)
-          if (connect) provider.on('connect', connect)
-        }
-      },
-      async switchChain({ chainId }) {
-        const chain = chains.find((chain) => chain.id === chainId)
-        if (!chain) throw new SwitchChainError(new ChainNotConfiguredError())
-
-        const provider = await getProvider()
-        await provider.request({
-          method: 'wallet_switchEthereumChain',
-          params: [{ chainId: numberToHex(chainId) }],
-        })
-
-        return chain
-      },
-    }
-  })
+        },
+        name: 'Tempo ID',
+        onAccountsChanged(accounts) {
+          if (accounts.length === 0) config.emitter.emit('disconnect')
+          else
+            config.emitter.emit('change', { accounts: accounts as Address[] })
+        },
+        onChainChanged(chainId) {
+          config.emitter.emit('change', { chainId: Number(chainId) })
+        },
+        onDisconnect() {
+          config.emitter.emit('disconnect')
+        },
+        async setup() {
+          // A server render creates no instance, so it imports nothing, unless the app passed its
+          // own. wagmi does not await `setup`, so a failed import throws again at the first call.
+          if (typeof document === 'undefined' && !parameters.instance) return
+          await load().catch(() => undefined)
+        },
+        async switchChain(parameters) {
+          return (await load()).switchChain(parameters)
+        },
+        type: 'tempoId',
+      }
+    },
+  )
 }
 
-export declare namespace setup {
-  export type Parameters = {
-    /** Builds the underlying `accounts` adapter (dialog, webAuthn, secp256k1) the connector wraps. */
-    createAdapter: (accounts: AccountsModule) => AccountsAdapter
-    /** Optional connector icon (data URL or remote URL). Surfaced via EIP-6963 announcement. */
-    icon?: string | undefined
-    /** Connector ID. */
-    id: string
-    /** Human-readable connector name. */
-    name: string
-    /** Forwarded to `Provider.create`. */
-    providerParameters: Omit<AccountsProviderParameters, 'adapter' | 'chains'>
-    /** EIP-6963 reverse-DNS ID(s) for the connector. */
-    rdns?: string | readonly string[] | undefined
-    /** Connector type. */
-    type: string
+export declare namespace tempoId {
+  /**
+   * The connector's options: the options of `TempoId.create` but `chains`, `transports`, and
+   * `shouldConnect`, which the connector takes from the config, or an existing `instance`.
+   */
+  type Parameters<
+    plugins extends readonly Plugin.Option[] = readonly Plugin.Option[],
+  > =
+    | Omit<
+        TempoId.create.Options<plugins>,
+        'chains' | 'shouldConnect' | 'transports'
+      >
+    | {
+        /** The instance to connect, which `Accounts.create` returned with the `viem` plugin. */
+        instance: TempoId.create.Instance
+      }
+
+  /** The members that the connector adds to wagmi's, such as `getInstance`. */
+  type Properties<
+    plugins extends readonly Plugin.Option[] = readonly Plugin.Option[],
+  > = {
+    /**
+     * Returns the session's account and the instance's chain, and signs the user in first when the
+     * instance holds no session, or with `accessKey`. wagmi's `connect` passes its parameters to
+     * it, so an app passes `accessKey` and `signIn` to wagmi's `connect`.
+     */
+    connect<withCapabilities extends boolean = false>(
+      parameters?: ConnectParameters<plugins, withCapabilities>,
+    ): Promise<{
+      accounts: withCapabilities extends true
+        ? readonly { address: Address; capabilities: Record<string, unknown> }[]
+        : readonly Address[]
+      chainId: number
+    }>
+    /** Returns the connector's instance, and creates it on the first call. */
+    getInstance(): Promise<TempoId.Instance<plugins>>
   }
 
-  export type ConnectParameters<withCapabilities extends boolean = false> = {
-    capabilities?: CapabilitiesRequest | undefined
-    chainId?: number | undefined
+  /** The parameters of the connector's `connect`, which wagmi's `connect` passes through. */
+  type ConnectParameters<
+    plugins extends readonly Plugin.Option[] = readonly Plugin.Option[],
+    withCapabilities extends boolean = false,
+  > = NonNullable<
+    globalThis.Parameters<TempoId.TempoId<plugins>['connect']>[0]
+  > & {
+    /** Whether wagmi restores an earlier connection, which never signs in. */
     isReconnecting?: boolean | undefined
+    /** Whether `accounts` holds objects with capabilities in place of addresses. */
     withCapabilities?: withCapabilities | boolean | undefined
   }
 
-  export type ConnectReturnType<withCapabilities extends boolean = false> = {
-    accounts: withCapabilities extends true
-      ? readonly InternalAccount[]
-      : readonly Address[]
-    chainId: number
-  }
+  /** The EIP-1193 provider that the connector's `getProvider` returns. */
+  type Provider = TempoId.Provider
 }

@@ -107,10 +107,6 @@ export function getSidebar() {
                 link: '/react/api/connectors/safe',
               },
               {
-                text: 'tempoWallet',
-                link: '/react/api/connectors/tempoWallet',
-              },
-              {
                 text: 'walletConnect',
                 link: '/react/api/connectors/walletConnect',
               },
@@ -477,10 +473,6 @@ export function getSidebar() {
                 link: '/vue/api/connectors/safe',
               },
               {
-                text: 'tempoWallet',
-                link: '/vue/api/connectors/tempoWallet',
-              },
-              {
                 text: 'walletConnect',
                 link: '/vue/api/connectors/walletConnect',
               },
@@ -739,10 +731,6 @@ export function getSidebar() {
               {
                 text: 'safe',
                 link: '/core/api/connectors/safe',
-              },
-              {
-                text: 'tempoWallet',
-                link: '/core/api/connectors/tempoWallet',
               },
               {
                 text: 'walletConnect',
@@ -1164,10 +1152,6 @@ export function getSidebar() {
                 link: '/solid/api/connectors/safe',
               },
               {
-                text: 'tempoWallet',
-                link: '/solid/api/connectors/tempoWallet',
-              },
-              {
                 text: 'walletConnect',
                 link: '/solid/api/connectors/walletConnect',
               },
@@ -1565,15 +1549,6 @@ export function getSidebar() {
             ],
           },
           {
-            text: 'Wallet',
-            collapsed: true,
-            items: [
-              { text: 'useDeposit', link: '/tempo/hooks/wallet.useDeposit' },
-              { text: 'useSwap', link: '/tempo/hooks/wallet.useSwap' },
-              { text: 'useTransfer', link: '/tempo/hooks/wallet.useTransfer' },
-            ],
-          },
-          {
             text: 'Zone',
             collapsed: true,
             items: [
@@ -1829,15 +1804,6 @@ export function getSidebar() {
             ],
           },
           {
-            text: 'Wallet',
-            collapsed: true,
-            items: [
-              { text: 'deposit', link: '/tempo/actions/wallet.deposit' },
-              { text: 'swap', link: '/tempo/actions/wallet.swap' },
-              { text: 'transfer', link: '/tempo/actions/wallet.transfer' },
-            ],
-          },
-          {
             text: 'Zone',
             collapsed: true,
             items: [
@@ -1884,14 +1850,6 @@ export function getSidebar() {
       {
         text: 'Connectors',
         link: '/tempo/connectors',
-        items: [
-          { text: 'tempoWallet', link: '/tempo/connectors/tempoWallet' },
-          {
-            text: 'dangerous_secp256k1',
-            link: '/tempo/connectors/dangerous_secp256k1',
-          },
-          { text: 'webAuthn', link: '/tempo/connectors/webAuthn' },
-        ],
       },
     ],
   } satisfies DefaultTheme.Sidebar

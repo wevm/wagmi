@@ -1,8 +1,9 @@
 <script setup>
-import connectorsPackageJson from '../../packages/connectors/package.json'
+import corePackageJson from '../../packages/core/package.json'
 
-const accountsVersion = connectorsPackageJson.peerDependencies.accounts
-const viemVersion = '>=2.55.2'
+const accountsVersion = corePackageJson.peerDependencies.accounts
+// `accounts@1` needs viem 2.58.8 or later.
+const viemVersion = '>=2.58.8'
 </script>
 
 # Getting Started
@@ -98,10 +99,14 @@ function App() {
 ```tsx [config.ts]
 import { createConfig, http } from 'wagmi'
 import { tempo } from 'wagmi/chains'
-import { tempoWallet } from 'wagmi/tempo'
+import { tempoId } from 'wagmi/tempo'
 
 export const config = createConfig({
-  connectors: [tempoWallet()],
+  connectors: [
+    tempoId({
+      accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+    }),
+  ],
   chains: [tempo],
   multiInjectedProviderDiscovery: false,
   transports: {
@@ -156,10 +161,14 @@ function App() {
 ```tsx [config.ts]
 import { createConfig, http } from 'wagmi'
 import { tempo } from 'wagmi/chains'
-import { tempoWallet } from 'wagmi/tempo'
+import { tempoId } from 'wagmi/tempo'
 
 export const config = createConfig({
-  connectors: [tempoWallet()],
+  connectors: [
+    tempoId({
+      accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+    }),
+  ],
   chains: [tempo],
   multiInjectedProviderDiscovery: false,
   transports: {
@@ -192,10 +201,14 @@ console.log('Token:', metadata.name, `(${metadata.symbol})`)
 ```ts [React config.ts]
 import { createConfig, http } from 'wagmi'
 import { tempo } from 'wagmi/chains'
-import { tempoWallet } from 'wagmi/tempo'
+import { tempoId } from 'wagmi/tempo'
 
 export const config = createConfig({
-  connectors: [tempoWallet()],
+  connectors: [
+    tempoId({
+      accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+    }),
+  ],
   chains: [tempo],
   multiInjectedProviderDiscovery: false,
   transports: {
@@ -220,10 +233,14 @@ console.log('Token:', metadata.name, `(${metadata.symbol})`)
 ```ts [Core config.ts]
 import { createConfig, http } from '@wagmi/core'
 import { tempo } from '@wagmi/core/chains'
-import { tempoWallet } from '@wagmi/core/tempo'
+import { tempoId } from '@wagmi/core/tempo'
 
 export const config = createConfig({
-  connectors: [tempoWallet()],
+  connectors: [
+    tempoId({
+      accessKey: { expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] },
+    }),
+  ],
   chains: [tempo],
   multiInjectedProviderDiscovery: false,
   transports: {
